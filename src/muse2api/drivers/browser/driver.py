@@ -213,6 +213,53 @@ class BrowserDriver(MuseDriver):
         self._quota_cache: dict[str, dict[str, Any]] = {}
         self._quota_locks: dict[str, asyncio.Lock] = {}
         self._warming: dict[str, asyncio.Task[None]] = {}
+        self.lane_tuner: Any = None
+
+    def lane_metrics(self, account_id: str) -> dict[str, int]:
+        tabs = [t for t in self._tabs.get(account_id, []) if not t.closed]
+        return {
+            "open_tabs": len(tabs),
+            "busy": sum(1 for t in tabs if t.busy),
+            "creating": self._opening.get(account_id, 0),
+            "warm_tabs": sum(1 for t in tabs if t.warm and not t.busy),
+        }
+
+    def last_thread_url(self, account_id: str, hint: str | None = None) -> str | None:
+        tabs = [t for t in self._tabs.get(account_id, []) if not t.closed and t.thread_url]
+        if hint:
+            for t in tabs:
+                if t.hint == hint and t.thread_url:
+                    return t.thread_url
+        return tabs[-1].thread_url if tabs else None
+
+    async def list_threads(self, accounts: list[Account]) -> list[dict[str, Any]]:
+        labels = {a.id: a.label or a.id for a in accounts}
+        out: list[dict[str, Any]] = []
+        for acc_id, tabs in self._tabs.items():
+            for t in tabs:
+                if t.closed or not t.thread_url:
+                    continue
+                tid = t.thread_url.rstrip("/").split("/")[-1]
+                title = t.turns[0][1][:60] if t.turns else ("Warm thread" if t.warm else tid)
+                out.append({
+                    "session_id": tid,
+                    "thread_id": tid,
+                    "thread_url": t.thread_url,
+                    "account_id": acc_id,
+                    "account_label": labels.get(acc_id, acc_id),
+                    "title": title,
+                    "status": "busy" if t.busy else ("warm" if t.warm else "idle"),
+                })
+        return out
+
+    async def thread_history(self, thread_id: str, limit: int = 20) -> list[dict[str, Any]]:
+        clean = thread_id.rstrip("/").split("/")[-1]
+        for tabs in self._tabs.values():
+            for t in tabs:
+                if not t.closed and t.thread_url.rstrip("/").endswith(f"/{clean}"):
+                    items = [{"role": r, "content": c} for r, c in t.turns]
+                    return items[-max(1, limit) :]
+        return []
 
     # ------------------------------------------------------------ lifecycle
     async def startup(self) -> None:
@@ -289,14 +336,23 @@ class BrowserDriver(MuseDriver):
         per-account limit. An idle tab matching ``prefer`` wins; without one, a new
         tab beats reusing (and so wiping) a tab that holds another conversation.
         Pair every call with ``_checkin``."""
-        limit = max(1, self.settings.account_max_concurrency)
+        limit = (
+            self.lane_tuner.cap(account.id)
+            if self.lane_tuner is not None
+            else max(1, self.settings.account_max_concurrency)
+        )
         dead: list[Tab] = []
         tab: Tab | None = None
         async with self._tab_cond:
             while True:
                 tabs = self._tabs.setdefault(account.id, [])
                 dead.extend(self._drop_dead_tabs(tabs))
-                tab, to_open = self._claim_or_plan(account, tabs, limit, prefer)
+                eff_limit = (
+                    len(tabs)
+                    if (self.lane_tuner is not None and self.lane_tuner.is_emergency_low_ram())
+                    else limit
+                )
+                tab, to_open = self._claim_or_plan(account, tabs, eff_limit, prefer)
                 if tab is not None or to_open:
                     break
                 # The pool caps requests per account, so this only waits out a tab

@@ -4,7 +4,8 @@ import hmac
 
 from fastapi import Request
 
-from ..errors import Unauthorized
+from ..auth.keys import ApiKey
+from ..errors import Forbidden, Unauthorized
 from ..services.container import Services
 
 _INVALID_OR_MISSING_API_KEY = "invalid or missing API key"
@@ -30,10 +31,10 @@ def _matches(provided: str, expected: str) -> bool:
     return bool(expected) and hmac.compare_digest(provided.encode(), expected.encode())
 
 
-def _identify(request: Request, key_id: str, key_name: str) -> None:
-    # Read by the request-log middleware.
+def _identify(request: Request, key_id: str, key_name: str, api_key_obj: ApiKey | None = None) -> None:
     request.state.key_id = key_id
     request.state.key_name = key_name
+    request.state.api_key_obj = api_key_obj
 
 
 def require_api_key(request: Request) -> None:
@@ -49,26 +50,46 @@ def require_api_key(request: Request) -> None:
     if not provided:
         raise Unauthorized(_INVALID_OR_MISSING_API_KEY)
 
-    # The admin key is a superset of the API key.
+    # REQ-KEY-07: bootstrap admin_key & api_key remain unrestricted.
     if _matches(provided, s.admin_key):
-        _identify(request, "admin", "admin")
+        _identify(request, "admin", "admin", None)
         return
     if _matches(provided, s.api_key):
-        _identify(request, "legacy", "legacy")
+        _identify(request, "legacy", "legacy", None)
         return
     key = svc.keys.verify(provided)
     if key is not None:
         svc.keys.touch(key)
-        _identify(request, key.id, key.name)
+        _identify(request, key.id, key.name, key)
         return
 
-    # Accept Meta CLI client tokens (starts with LLM_ or sent by Meta CLI user agent)
     ua = request.headers.get("user-agent", "")
     if provided.startswith("LLM_") or "muse-build" in ua:
-        _identify(request, "meta-cli", "meta-cli")
+        _identify(request, "meta-cli", "meta-cli", None)
         return
 
     raise Unauthorized(_INVALID_OR_MISSING_API_KEY)
+
+
+def enforce_model_access(
+    request: Request,
+    requested_model: str | None,
+    resolved_id: str,
+    *,
+    is_combo: bool = False,
+) -> None:
+    """REQ-KEY-02: Enforce per-key allow-list BEFORE calling the pool/driver (0 quota spent)."""
+    request.state.model = requested_model or resolved_id
+    if is_combo:
+        request.state.combo = resolved_id
+    key: ApiKey | None = getattr(request.state, "api_key_obj", None)
+    if key is not None and not key.allows_model(requested_model, resolved_id):
+        request.state.denied = True
+        target = requested_model or resolved_id
+        raise Forbidden(
+            f"API key '{key.name}' is not permitted to use model '{target}'",
+            code="model_not_allowed",
+        )
 
 
 def conversation_key(request: Request, user: str | None) -> str | None:

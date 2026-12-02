@@ -19,7 +19,8 @@ from ...core.tools import extract_tool_calls
 from ...drivers.base import ChatRequest, InputImage
 from ...errors import InvalidRequest, Muse2APIError
 from ...services.container import Services
-from ..deps import conversation_key, get_services, require_api_key
+from ...services.gateway import last_call_meta
+from ..deps import conversation_key, enforce_model_access, get_services, require_api_key
 from ..schemas import ChatCompletionRequest
 
 log = logging.getLogger(__name__)
@@ -42,7 +43,7 @@ async def _build_chat_request(request: Request, body: ChatCompletionRequest,
     cancel = asyncio.Event()
     req = ChatRequest(
         prompt=flat.text,
-        model=resolve_model(body.model, "chat").id,
+        model=resolve_model(body.model, "chat", combos=svc.combos).id,
         images=images,
         timeout=svc.settings.chat_timeout,
         first_token_timeout=svc.settings.first_token_timeout,
@@ -232,8 +233,8 @@ def _non_streaming(text: str, body: ChatCompletionRequest,
 async def chat_completions(body: ChatCompletionRequest, request: Request,
                            svc: Annotated[Services, Depends(get_services)]) -> dict[str, Any] | StreamingResponse:
     request.state.model = body.model  # logged even if it does not resolve
-    spec = resolve_model(body.model, "chat")
-    request.state.model = body.model or spec.id
+    spec = resolve_model(body.model, "chat", combos=svc.combos)
+    enforce_model_access(request, body.model, spec.id, is_combo=spec.is_combo)
     user_q = _last_user_query_from_body(body)
     tool_names = _available_tool_names(body)
     log.info("chat_completions: stream=%s, tools=%s, user_q=%r, msgs=%d",
@@ -250,8 +251,12 @@ async def chat_completions(body: ChatCompletionRequest, request: Request,
 
     ids = _CompletionIds(completion_id, created, model_name)
     if not body.stream:
-        # The driver's final reply text itself, not a join of streamed deltas.
-        return _non_streaming(await svc.gateway.chat_complete(req), body, flat, ids)
+        text = await svc.gateway.chat_complete(req)
+        out = _non_streaming(text, body, flat, ids)
+        meta = last_call_meta.get()
+        if meta and meta.get("thread_url"):
+            out["thread_url"] = meta["thread_url"]
+        return out
 
     return await _streaming(svc.gateway.chat_stream(req), _StreamCtx(svc, body, flat, ids, cancel))
 

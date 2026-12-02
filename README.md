@@ -18,6 +18,18 @@
 
 ---
 
+## IVO Gateway Edition (`Meja Tengah IVO` — Fase 1–5)
+
+Fork ini mengintegrasikan kapabilitas **IVO Gateway** di atas `muse2api` v0.5.0 untuk kebutuhan operasional 4 brand (`admin-dj`, `bikin-jingle`, `indovoiceover`, `print-pose`) pada `vps-dimsum`:
+- **Fase 1 (Brand Combos):** Named combos (`admin-dj`, `bikin-jingle`, `indovoiceover`, `print-pose`), routing afinitas + sticky `thread_url`, failover terbatas ke kandidat combo, explicit `fusion`, dan agregasi kuota mingguan.
+- **Fase 2 (Tasks, Webhook & Idempotency):** Endpoint `POST/GET/DELETE /v1/tasks`, webhook asinkron bertanda tangan HMAC-SHA256 (`X-Muse-Signature`), retry 2x, guard SSRF, serta `idempotency_key` persisten per API key.
+- **Fase 3 (LaneTuner & Guard RAM):** Paralelisme adaptif per akun (`START=2`, `MIN=1`, `MAX=4`) dengan pembacaan `/proc/meminfo` dan guard darurat RAM bebas `< 600 MiB`.
+- **Fase 4 (Per-Key Access Control):** `allow: list[str]` per API key pimpinan dengan blokir pre-driver `403 model_not_allowed` dan filter audit log SQLite.
+- **Fase 5 (MCP Server tanpa TTS):** `muse_mcp_server.py` (11 tools: chat, image, video, status, cookies, tasks, models, threads, history; fail-fast tanpa default key).
+- Lihat panduan operasional lengkap di [RUNBOOK.md](RUNBOOK.md).
+
+---
+
 ## Contents
 
 - [Overview](#overview)

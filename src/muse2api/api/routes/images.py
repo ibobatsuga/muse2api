@@ -16,7 +16,7 @@ from ...drivers.base import ImageRequest, InputImage, MediaResult, ProgressCallb
 from ...errors import InvalidRequest, NotFound
 from ...services.container import Services
 from ...services.tasks import Task
-from ..deps import get_services, public_base, require_api_key
+from ..deps import enforce_model_access, get_services, public_base, require_api_key
 from ..schemas import ImageGenerationRequest
 
 router = APIRouter(tags=["images"], dependencies=[Depends(require_api_key)])
@@ -54,7 +54,9 @@ def _task_view(task: Task) -> dict[str, Any]:
 
 async def _generate(body: ImageGenerationRequest, refs: list[InputImage],
                     request: Request, svc: Services) -> dict[str, Any]:
-    request.state.model = body.model or resolve_model(body.model, "image").id
+    request.state.model = body.model
+    spec = resolve_model(body.model, "image", combos=svc.combos)
+    enforce_model_access(request, body.model, spec.id, is_combo=spec.is_combo)
     if len(refs) > MAX_REFERENCE_IMAGES:
         message = f"at most {MAX_REFERENCE_IMAGES} reference images are supported"
         raise InvalidRequest(message)
@@ -66,7 +68,7 @@ async def _generate(body: ImageGenerationRequest, refs: list[InputImage],
 def _submit(body: ImageGenerationRequest, refs: list[InputImage], request: Request,
             svc: Services) -> dict[str, Any]:
     """Run the generation as a background task; results are stored as media URLs."""
-    spec = resolve_model(body.model, "image")
+    spec = resolve_model(body.model, "image", combos=svc.combos)
     body = body.model_copy(update={"response_format": "url"})  # keep base64 out of tasks.json
     base = public_base(request)
 
@@ -75,14 +77,14 @@ def _submit(body: ImageGenerationRequest, refs: list[InputImage], request: Reque
 
     meta: dict[str, Any] = {"model": spec.id, "prompt": body.prompt, "size": body.size,
                              "n": body.n, "references": len(refs)}
-    task = svc.tasks.submit("image", meta, runner)
+    task = svc.tasks.submit("image", meta, runner, model=spec.id)
     request.state.task_id = task.id
     return _task_view(task)
 
 
 async def _run(body: ImageGenerationRequest, refs: list[InputImage], base: str,
                svc: Services) -> dict[str, Any]:
-    spec = resolve_model(body.model, "image")
+    spec = resolve_model(body.model, "image", combos=svc.combos)
     transparent = body.background == "transparent"
     prompt = f"{body.prompt.rstrip('. ')}. {_CUTOUT_HINT}" if transparent else body.prompt
     req = ImageRequest(prompt=prompt, model=spec.id, size=body.size, n=body.n,

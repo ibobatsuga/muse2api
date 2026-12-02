@@ -19,7 +19,7 @@ from ..services.request_log import RequestLog, current_record
 # Public media downloads are not API calls worth logging.
 _SKIP_PREFIXES = ("/v1/media/",)
 # Task status polls: logged, but flagged so the UI and stats can leave them out.
-_POLL_RE = re.compile(r"^/v1/(?:images/generations|videos)/([^/]+)$")
+_POLL_RE = re.compile(r"^/v1/(?:images/generations|videos|tasks)/([^/]+)$")
 # Error bodies are small JSON; never buffer more than this.
 _MAX_ERROR_BODY = 8192
 _MAX_ERROR_LEN = 300
@@ -115,9 +115,11 @@ class RequestLogMiddleware:
         record["latency_ms"] = int((time.perf_counter() - started) * 1000)
         if error_body and not record.get("error"):
             record["error"] = _error_message(bytes(error_body))
-        for field in ("model", "key_id", "key_name", "task_id"):
+        for field in ("model", "combo", "key_id", "key_name", "task_id"):
             if state.get(field) is not None:
                 record[field] = state[field]
+        if state.get("denied"):
+            record["denied"] = 1
         # Shielded so a client disconnect (task cancellation) still logs the row.
         task = asyncio.create_task(self.request_log.add(record))
         self._pending.add(task)

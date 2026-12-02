@@ -18,11 +18,14 @@ from collections import defaultdict
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable
 from contextlib import AbstractAsyncContextManager
 from functools import wraps
-from typing import Any, Protocol, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Protocol, TypeVar, cast
 
 from ..errors import NoAccountAvailable, UpstreamAuthError, UpstreamQuotaError, UpstreamTimeout
 from .model import Account, AccountStatus
 from .store import AccountStore
+
+if TYPE_CHECKING:
+    from .lanes import LaneTuner
 
 log = logging.getLogger(__name__)
 
@@ -30,6 +33,7 @@ WAKE_BLOCK_KIND = "video"
 WAKE_BLOCK_SECONDS = 600
 """How long an account whose VM wake was not confirmed is skipped for video: a video
 on a VM that is not RUNNING stalls for minutes."""
+
 
 def _kind_blocked_until(acc: Account, kind: str) -> float:
     blocked = acc.meta.get("kind_blocked_until")
@@ -187,14 +191,18 @@ class AccountPool:
         max_concurrency: int = 1,
         cooldown: float = 120.0,
         acquire_timeout: float = 60.0,
+        lane_tuner: LaneTuner | None = None,
     ) -> None:
         self.store = store
         self.strategy: Strategy = STRATEGIES[strategy]()
+        self._combo_strategies: dict[str, Strategy] = {}
         self.max_concurrency = max(1, max_concurrency)
         self.cooldown = cooldown
         self.acquire_timeout = acquire_timeout
+        self.lane_tuner = lane_tuner
         self._accounts: dict[str, Account] = {}
         self._inflight: dict[str, int] = defaultdict(int)
+        self._queued: dict[str, int] = defaultdict(int)
         self._cond = asyncio.Condition()
 
     # ---- lifecycle / CRUD ----
@@ -225,6 +233,26 @@ class AccountPool:
             await self.persist()
         return removed
 
+    def inflight_of(self, account_id: str) -> int:
+        return self._inflight.get(account_id, 0)
+
+    def queued_of(self, account_id: str) -> int:
+        return self._queued.get(account_id, 0)
+
+    def effective_cap(self, account_id: str, open_lanes: int | None = None) -> int:
+        """Per-account lane cap, honoring LaneTuner and the 600 MiB emergency RAM guard."""
+        if self.lane_tuner is None:
+            return self.max_concurrency
+        cap = self.lane_tuner.cap(account_id)
+        if self.lane_tuner.is_emergency_low_ram():
+            # Emergency RAM guard (REQ-LAN-07): never open new lanes when free RAM < 600 MiB.
+            # Existing open browser tabs may still serve queued work; if 0 tabs are open,
+            # cap is 0 until free RAM recovers >= 600 MiB. For non-tab drivers, cap at 1.
+            if open_lanes is not None:
+                return min(cap, max(0, open_lanes))
+            return 1
+        return cap
+
     def stats(self) -> dict[str, int]:
         now = time.time()
         return {
@@ -232,51 +260,93 @@ class AccountPool:
             "available": sum(1 for a in self._accounts.values() if a.is_available(now)),
             "invalid": sum(1 for a in self._accounts.values() if a.status == AccountStatus.INVALID),
             "inflight": sum(self._inflight.values()),
+            "queued": sum(self._queued.values()),
         }
 
     # ---- scheduling ----
-    def _kind_blocked(self, kind: str | None, now: float) -> set[str]:
+    def _kind_blocked(self, kind: str | None, now: float,
+                      allowed_ids: set[str] | None = None) -> set[str]:
         """Ids of accounts still blocked for ``kind`` (see ``note_wake``). Empty when
         every usable account is blocked: a block must never make the kind unusable
         altogether, so then everyone gets tried again."""
         if kind is None:
             return set()
-        usable = [a for a in self._accounts.values()
-                  if a.enabled and a.status != AccountStatus.INVALID]
+        usable = [
+            a for a in self._accounts.values()
+            if a.enabled
+            and a.status != AccountStatus.INVALID
+            and (allowed_ids is None or a.id in allowed_ids)
+        ]
         blocked = {a.id for a in usable if _kind_blocked_until(a, kind) > now}
         return set() if len(blocked) == len(usable) else blocked
 
     def _candidates(
-        self, exclude: Iterable[str], kind: str | None = None,
-    ) -> tuple[list[Account], bool, float | None]:
-        """Returns (free candidates, whether a usable account is merely busy, and the
-        earliest time a cooling account comes back, if any)."""
+        self,
+        exclude: Iterable[str],
+        kind: str | None = None,
+        allowed_ids: set[str] | None = None,
+        open_lanes_fn: Callable[[str], int] | None = None,
+    ) -> tuple[list[Account], list[Account], float | None]:
+        """Returns (free candidates, busy/ram-gated candidates, and the earliest time a
+        cooling account comes back, if any)."""
         now = time.time()
-        excluded = set(exclude) | self._kind_blocked(kind, now)
+        excluded = set(exclude) | self._kind_blocked(kind, now, allowed_ids)
         free: list[Account] = []
-        busy = False
+        busy_accounts: list[Account] = []
         back_at: float | None = None
         for acc in self._accounts.values():
+            if allowed_ids is not None and acc.id not in allowed_ids:
+                continue
             if acc.id in excluded or not acc.enabled or acc.status == AccountStatus.INVALID:
                 continue
             if not acc.is_available(now):  # cooling down
                 back_at = acc.cooldown_until if back_at is None else min(back_at, acc.cooldown_until)
                 continue
-            if self._inflight[acc.id] >= self.max_concurrency:
-                busy = True
+            open_lanes = open_lanes_fn(acc.id) if open_lanes_fn else None
+            cap = self.effective_cap(acc.id, open_lanes)
+            if self._inflight[acc.id] >= cap:
+                busy_accounts.append(acc)
                 continue
             free.append(acc)
-        return free, busy, back_at
+        return free, busy_accounts, back_at
 
-    def has_alternative(self, exclude: Iterable[str], kind: str | None = None) -> bool:
+    def has_alternative(
+        self,
+        exclude: Iterable[str],
+        kind: str | None = None,
+        allowed_ids: set[str] | None = None,
+    ) -> bool:
         """Whether an enabled, valid account exists outside ``exclude`` (busy or cooling counts)
         that is not blocked for ``kind``."""
-        excluded = set(exclude) | self._kind_blocked(kind, time.time())
-        return any(a.id not in excluded and a.enabled and a.status != AccountStatus.INVALID
-                   for a in self._accounts.values())
+        excluded = set(exclude) | self._kind_blocked(kind, time.time(), allowed_ids)
+        return any(
+            (allowed_ids is None or a.id in allowed_ids)
+            and a.id not in excluded
+            and a.enabled
+            and a.status != AccountStatus.INVALID
+            for a in self._accounts.values()
+        )
 
-    def _reserve(self, free: list[Account], hint: str | None) -> Account:
-        acc = self.strategy.choose(free, hint)
+    def _strategy_for(self, combo_key: str | None, strategy_name: str | None) -> Strategy:
+        if not strategy_name or strategy_name not in STRATEGIES:
+            return self.strategy
+        cache_key = f"{combo_key or '_'}:{strategy_name}"
+        strat = self._combo_strategies.get(cache_key)
+        if strat is None:
+            strat = STRATEGIES[strategy_name]()
+            self._combo_strategies[cache_key] = strat
+        return strat
+
+    def _reserve(
+        self,
+        free: list[Account],
+        hint: str | None,
+        *,
+        combo_key: str | None = None,
+        strategy_name: str | None = None,
+    ) -> Account:
+        strat = self._strategy_for(combo_key, strategy_name)
+        acc = strat.choose(free, hint)
         self._inflight[acc.id] += 1
         acc.last_used_at = time.time()
         return acc
@@ -288,7 +358,6 @@ class AccountPool:
             message = "no usable account in pool"
             raise NoAccountAvailable(message)
         if remaining <= 0 or (back_in is not None and not busy and back_in > remaining):
-            # Nothing frees up before the deadline; say why instead of waiting in vain.
             reason = "busy" if busy else "cooling down"
             message = f"all accounts are {reason}, try again later"
             raise NoAccountAvailable(message)
@@ -297,31 +366,52 @@ class AccountPool:
         remaining = deadline - time.monotonic()
         back_in = None if back_at is None else back_at - time.time()
         if back_in is None:
-            return remaining
+            return min(remaining, 0.25) if (self.lane_tuner and self.lane_tuner.is_emergency_low_ram()) else remaining
         return min(remaining, max(back_in, 0.05))
 
     async def acquire(
-        self, *, exclude: Iterable[str] = (), hint: str | None = None, kind: str | None = None,
+        self,
+        *,
+        exclude: Iterable[str] = (),
+        hint: str | None = None,
+        kind: str | None = None,
+        allowed_ids: set[str] | None = None,
+        combo_key: str | None = None,
+        strategy_name: str | None = None,
+        open_lanes_fn: Callable[[str], int] | None = None,
     ) -> Account:
         exclude = tuple(exclude)
         deadline = time.monotonic() + self.acquire_timeout
         async with self._cond:
             while True:
-                free, busy, back_at = self._candidates(exclude, kind)
+                free, busy_accounts, back_at = self._candidates(
+                    exclude, kind, allowed_ids, open_lanes_fn,
+                )
                 if free:
-                    return self._reserve(free, hint)
-                self._fail_fast(deadline, busy=busy, back_at=back_at)
-                # Wake on release, or when the soonest cooldown ends (nothing notifies that).
+                    return self._reserve(
+                        free, hint, combo_key=combo_key, strategy_name=strategy_name,
+                    )
+                self._fail_fast(deadline, busy=bool(busy_accounts), back_at=back_at)
+                if self.lane_tuner is not None:
+                    for b_acc in busy_accounts:
+                        self.lane_tuner.note_queued(b_acc.id)
+                for b_acc in busy_accounts:
+                    self._queued[b_acc.id] += 1
                 wait = self._next_wait(deadline, back_at)
                 try:
                     await asyncio.wait_for(self._cond.wait(), timeout=wait)
                 except asyncio.TimeoutError:
                     continue
+                finally:
+                    for b_acc in busy_accounts:
+                        self._queued[b_acc.id] = max(0, self._queued[b_acc.id] - 1)
 
     async def release(self, account: Account, error: BaseException | None = None) -> None:
         async with self._cond:
             self._inflight[account.id] = max(0, self._inflight[account.id] - 1)
             self._apply_result(account, error)
+            if self.lane_tuner is not None:
+                self.lane_tuner.note_outcome(account.id, self.lane_tuner.classify_error(error))
             self._cond.notify_all()
         await self.persist()
 
@@ -342,8 +432,6 @@ class AccountPool:
             acc.cooldown_until = time.time() + max(self.cooldown, 3600)
             log.warning("account %s out of quota, cooling down", acc.id)
         elif isinstance(error, UpstreamTimeout):
-            # muse.ai being slow says nothing about the account; cooling it down
-            # would only fail the other requests running on it in parallel.
             pass
         elif getattr(error, "retryable", False):
             acc.status = AccountStatus.COOLING
@@ -351,14 +439,29 @@ class AccountPool:
 
     @_asynccontextmanager
     async def lease(
-        self, *, exclude: Iterable[str] = (), hint: str | None = None, kind: str | None = None,
+        self,
+        *,
+        exclude: Iterable[str] = (),
+        hint: str | None = None,
+        kind: str | None = None,
+        allowed_ids: set[str] | None = None,
+        combo_key: str | None = None,
+        strategy_name: str | None = None,
+        open_lanes_fn: Callable[[str], int] | None = None,
     ) -> AsyncIterator[Lease]:
-        acc = await self.acquire(exclude=exclude, hint=hint, kind=kind)
+        acc = await self.acquire(
+            exclude=exclude,
+            hint=hint,
+            kind=kind,
+            allowed_ids=allowed_ids,
+            combo_key=combo_key,
+            strategy_name=strategy_name,
+            open_lanes_fn=open_lanes_fn,
+        )
         lease = Lease(acc)
         try:
             yield lease
         except (asyncio.CancelledError, GeneratorExit):
-            # Client went away; not the account's fault.
             raise
         except BaseException as exc:
             lease.error = lease.error or exc

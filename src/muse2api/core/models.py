@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from ..errors import InvalidRequest
+
+if TYPE_CHECKING:
+    from ..accounts.combos import ComboStore
 
 ModelKind = Literal["chat", "image", "video"]
 
@@ -16,6 +19,8 @@ class ModelSpec:
     kind: ModelKind
     description: str = ""
     owned_by: str = "muse"
+    is_combo: bool = False
+    strategy: str | None = None
 
 
 MODELS: dict[str, ModelSpec] = {
@@ -57,14 +62,31 @@ DEFAULT_BY_KIND: dict[ModelKind, str] = {
 }
 
 
-def resolve_model(name: str | None, kind: ModelKind) -> ModelSpec:
+def resolve_model(
+    name: str | None,
+    kind: ModelKind,
+    combos: ComboStore | None = None,
+) -> ModelSpec:
     """Resolve a client-supplied model name to a ``ModelSpec`` of the expected kind.
 
-    Unknown names fall back to the default model of that kind; a known model of the
-    wrong kind is rejected so that e.g. ``muse-video`` is never silently used for chat.
+    Combo names take precedence when ``combos`` is supplied (REQ-CMB-03). Unknown
+    names fall back to the default model of that kind; a known model or combo of
+    the wrong kind is rejected so that e.g. ``muse-video`` is never silently used for chat.
     """
     if not name:
         return MODELS[DEFAULT_BY_KIND[kind]]
+    if combos is not None and (combo := combos.by_name(name)) is not None:
+        if combo.kind != kind:
+            message = f"model '{name}' is a {combo.kind} combo, expected {kind}"
+            raise InvalidRequest(message)
+        return ModelSpec(
+            id=combo.name,
+            kind=combo.kind,
+            description=f"Brand combo ({combo.strategy})",
+            owned_by="ivo-combo",
+            is_combo=True,
+            strategy=combo.strategy,
+        )
     key = ALIASES.get(name, name)
     spec = MODELS.get(key)
     if spec is None:
@@ -72,4 +94,25 @@ def resolve_model(name: str | None, kind: ModelKind) -> ModelSpec:
     if spec.kind != kind:
         message = f"model '{name}' is a {spec.kind} model, expected {kind}"
         raise InvalidRequest(message)
+    return spec
+
+
+def resolve_any_model(name: str | None, combos: ComboStore | None = None) -> ModelSpec:
+    """Strict model resolution for ``/v1/tasks`` where kind is inferred from the model."""
+    if not name or not name.strip():
+        return MODELS[DEFAULT_BY_KIND["chat"]]
+    clean = name.strip()
+    if combos is not None and (combo := combos.by_name(clean)) is not None:
+        return ModelSpec(
+            id=combo.name,
+            kind=combo.kind,
+            description=f"Brand combo ({combo.strategy})",
+            owned_by="ivo-combo",
+            is_combo=True,
+            strategy=combo.strategy,
+        )
+    key = ALIASES.get(clean, clean)
+    spec = MODELS.get(key)
+    if spec is None:
+        raise InvalidRequest(f"unknown model '{clean}'", code="model_not_found")
     return spec

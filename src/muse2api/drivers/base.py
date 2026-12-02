@@ -144,3 +144,19 @@ class MuseDriver(ABC):
 
     async def quota(self, account: Account) -> dict[str, Any]:  # noqa: ARG002
         self._unsupported("quota lookup")
+
+    def lane_metrics(self, account_id: str) -> dict[str, int]:  # noqa: ARG002
+        """Optional per-account browser tab telemetry for LaneTuner observability."""
+        return {"open_tabs": 0, "busy": 0, "creating": 0, "warm_tabs": 0}
+
+    def last_thread_url(self, account_id: str, hint: str | None = None) -> str | None:  # noqa: ARG002
+        """Best-effort URL of the muse.ai thread last used by ``account_id``."""
+        return None
+
+    async def list_threads(self, accounts: list[Account]) -> list[dict[str, Any]]:  # noqa: ARG002
+        """Return known active threads/sessions across ``accounts`` (REQ-MCP-05)."""
+        return []
+
+    async def thread_history(self, thread_id: str, limit: int = 20) -> list[dict[str, Any]]:  # noqa: ARG002
+        """Return recent messages/events for ``thread_id`` (REQ-MCP-05)."""
+        return []

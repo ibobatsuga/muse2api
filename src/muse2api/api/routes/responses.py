@@ -30,7 +30,8 @@ from ...core.prompt import FlatPrompt, flatten_messages, message_turns
 from ...drivers.base import ChatRequest, InputImage
 from ...errors import InvalidRequest, Muse2APIError
 from ...services.container import Services
-from ..deps import conversation_key, get_services, require_api_key
+from ...services.gateway import last_call_meta
+from ..deps import conversation_key, enforce_model_access, get_services, require_api_key
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["responses"], dependencies=[Depends(require_api_key)])
@@ -227,7 +228,7 @@ async def _build_response_chat(
     cancel = asyncio.Event()
     req = ChatRequest(
         prompt=flat.text,
-        model=resolve_model(body.model, "chat").id,
+        model=resolve_model(body.model, "chat", combos=svc.combos).id,
         images=images,
         timeout=svc.settings.chat_timeout,
         first_token_timeout=svc.settings.first_token_timeout,
@@ -239,15 +240,19 @@ async def _build_response_chat(
 
 
 def _non_streaming_response(text: str, ids: _ResponseIds, flat: FlatPrompt) -> dict[str, Any]:
-    return _response_object(ids, text, flat.text)
+    out = _response_object(ids, text, flat.text)
+    meta = last_call_meta.get() or {}
+    if meta.get("thread_url"):
+        out["thread_url"] = meta["thread_url"]
+    return out
 
 
 @router.post("/v1/responses", response_model=None)
 async def create_response(body: ResponseRequest, request: Request,
                           svc: Annotated[Services, Depends(get_services)]) -> dict[str, Any] | StreamingResponse:
     request.state.model = body.model  # logged even if it does not resolve
-    spec = resolve_model(body.model, "chat")
-    request.state.model = body.model or spec.id
+    spec = resolve_model(body.model, "chat", combos=svc.combos)
+    enforce_model_access(request, body.model, spec.id, is_combo=spec.is_combo)
     flat = flatten_messages(_to_messages(body))
     if not flat.text and not flat.images:
         message = "input contains no text or images"

@@ -33,10 +33,22 @@ class Unauthorized(Muse2APIError):
     code = "invalid_api_key"
 
 
+class Forbidden(Muse2APIError):
+    status_code = 403
+    error_type = "permission_error"
+    code = "model_not_allowed"
+
+
 class NotFound(Muse2APIError):
     status_code = 404
     error_type = "invalid_request_error"
     code = "not_found"
+
+
+class Conflict(Muse2APIError):
+    status_code = 409
+    error_type = "invalid_request_error"
+    code = "conflict"
 
 
 class FeatureNotImplemented(Muse2APIError):

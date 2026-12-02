@@ -88,6 +88,15 @@ class Settings(BaseSettings):
     account_cooldown: float = 120.0
     max_failover: int = 2
 
+    # --- adaptive lanes (LaneTuner - Phase 3) ---
+    lanes_mode: Literal["auto", "manual"] = "auto"
+    lanes_per_account: int = Field(default=2, ge=1, le=6)
+    lanes_max: int = Field(default=4, ge=1, le=6)
+
+    # --- webhooks & IVO bootstrap (Phase 1, 2, 4) ---
+    webhook_allow_private: bool = False
+    seed_ivo_defaults: bool = False
+
     # --- background removal (images with background="transparent") ---
     matting_model: str = Field(
         default="birefnet-general",
@@ -127,6 +136,10 @@ class Settings(BaseSettings):
     @property
     def keys_file(self) -> Path:
         return self.data_dir / "keys.json"
+
+    @property
+    def combos_file(self) -> Path:
+        return self.data_dir / "combos.json"
 
     @property
     def requests_db(self) -> Path:

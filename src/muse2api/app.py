@@ -102,8 +102,12 @@ def create_app(settings: Settings | None = None, driver: MuseDriver | None = Non
     @_asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         await services.pool.load()
-        await services.tasks.load()
+        await services.combos.load()
         await services.keys.load()
+        if settings.seed_ivo_defaults:
+            await services.combos.seed_ivo_defaults(services.pool)
+            await services.keys.seed_ivo_keys(settings.data_dir / ".initial_ivo_keys.json")
+        await services.tasks.load()
         await services.requests.open()
         await services.requests.prune(settings.request_log_retention_days)
         await services.requests.backfill_tasks(services.tasks.list(limit=services.tasks.max_kept))
