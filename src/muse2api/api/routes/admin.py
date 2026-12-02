@@ -244,6 +244,8 @@ async def update_account(account_id: str, body: AccountUpdate,
     if body.cookie_expires is not None:
         acc.cookie_expires = body.cookie_expires
     await svc.pool.upsert(acc)
+    if body.cookies is not None and acc.enabled and acc.cookies:
+        svc.driver.prewarm(acc)
     return {"account": _account_view(svc, acc)}
 
 

@@ -113,7 +113,7 @@ def create_app(settings: Settings | None = None, driver: MuseDriver | None = Non
         await services.requests.backfill_tasks(services.tasks.list(limit=services.tasks.max_kept))
         await services.driver.startup()
         for acc in services.pool.all():
-            if acc.enabled and acc.status != AccountStatus.INVALID:
+            if acc.enabled and acc.status != AccountStatus.INVALID and acc.cookies and not acc.meta.get("placeholder_cookies"):
                 services.driver.prewarm(acc)
         housekeeping = asyncio.create_task(_housekeeping(services))
         keepalive = None

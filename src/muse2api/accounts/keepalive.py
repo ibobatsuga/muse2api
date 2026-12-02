@@ -49,7 +49,7 @@ async def keepalive_loop(pool: AccountPool, driver: MuseDriver, interval: float)
     while True:
         await asyncio.sleep(interval)
         for acc in pool.all():
-            if not acc.enabled or acc.status == AccountStatus.INVALID:
+            if not acc.enabled or acc.status == AccountStatus.INVALID or not acc.cookies or acc.meta.get("placeholder_cookies"):
                 continue
             try:
                 result = await renew_account(pool, driver, acc.id)

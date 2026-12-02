@@ -134,14 +134,43 @@ class Gateway:
             note_combo(combo.name)
             if not allowed_ids:
                 raise NoAccountAvailable(f"combo '{combo.name}' has no active accounts")
+            if self.driver.requires_account:
+                has_real_cookie = any(
+                    (a := self.pool.get(aid)) is not None
+                    and a.enabled
+                    and bool(a.cookies)
+                    and not a.meta.get("placeholder_cookies")
+                    for aid in allowed_ids
+                )
+                if not has_real_cookie:
+                    raise NoAccountAvailable(
+                        f"Akun Muse untuk '{combo.name}' belum dihubungkan login-nya. "
+                        "Silakan buka tab 'Akun Login Muse' lalu klik 'Hubungkan Login' terlebih dahulu."
+                    )
         elif not self.driver.requires_account and not self.pool.all():
             self._record_meta(_ANONYMOUS, hint)
             yield Lease(_ANONYMOUS)
             return
 
+        effective_exclude = list(exclude)
+        if self.driver.requires_account:
+            placeholder_ids = [
+                a.id for a in self.pool.all()
+                if not a.cookies or a.meta.get("placeholder_cookies")
+            ]
+            effective_exclude.extend(placeholder_ids)
+            if combo is None and not any(
+                a.enabled and bool(a.cookies) and not a.meta.get("placeholder_cookies")
+                for a in self.pool.all()
+            ):
+                raise NoAccountAvailable(
+                    "Belum ada akun Muse yang dihubungkan login-nya. "
+                    "Silakan buka tab 'Akun Login Muse' lalu klik 'Hubungkan Login' terlebih dahulu."
+                )
+
         open_fn = self._open_lanes if self.driver.name == "browser" else None
         async with self.pool.lease(
-            exclude=exclude,
+            exclude=effective_exclude,
             hint=hint,
             kind=kind,
             allowed_ids=allowed_ids,
