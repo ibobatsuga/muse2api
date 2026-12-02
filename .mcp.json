@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "ivo-gateway": {
+      "type": "stdio",
+      "command": "/opt/ivo-orchestrator/bin/ivo-gateway-mcp.sh",
+      "args": []
+    }
+  }
+}
