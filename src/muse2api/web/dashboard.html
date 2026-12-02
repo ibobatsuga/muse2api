@@ -17,12 +17,12 @@
 <style>
 :root {
   color-scheme: light;
-  --ink: #1e1e1e; --ink-2: #34373d; --muted: #555a64; --faint: #767d8a;
+  --ink: #1e1e1e; --ink-2: #34373d; --muted: #555a64;
   --line: rgba(30, 30, 30, 0.11); --line-strong: rgba(30, 30, 30, 0.18);
   --blue: #3465c8; --blue-hover: #2956b4; --blue-ink: #244fa8; --blue-soft: rgba(52, 101, 200, 0.14);
   --panel-bg: linear-gradient(160deg, #3e72db 0%, #3261c4 100%);
   --canvas-bg: linear-gradient(155deg, #e8ebf2 0%, #d5dce9 48%, #b6c4de 100%);
-  --glass: rgba(255, 255, 255, 0.68); --glass-2: rgba(255, 255, 255, 0.86);
+  --glass: rgba(255, 255, 255, 0.68); --glass-2: rgba(255, 255, 255, 0.88);
   --glass-border: rgba(255, 255, 255, 0.85);
   --surface: #ffffff; --surface-2: #f3f6fb;
   --ok: #1d7a45; --ok-bg: rgba(29, 122, 69, 0.14);
@@ -36,12 +36,12 @@
 }
 html[data-theme="dark"] {
   color-scheme: dark;
-  --ink: #f1f5fc; --ink-2: #d6def2; --muted: #9da9c4; --faint: #7885a3;
+  --ink: #f1f5fc; --ink-2: #d6def2; --muted: #9da9c4;
   --line: rgba(255, 255, 255, 0.11); --line-strong: rgba(255, 255, 255, 0.20);
   --blue: #3465c8; --blue-hover: #2956b4; --blue-ink: #8cb2ff; --blue-soft: rgba(77, 124, 224, 0.22);
   --panel-bg: linear-gradient(160deg, #3e71da 0%, #315fc0 100%);
   --canvas-bg: linear-gradient(155deg, #0f1420 0%, #141b2c 52%, #1a233a 100%);
-  --glass: rgba(23, 30, 48, 0.76); --glass-2: rgba(31, 41, 65, 0.90);
+  --glass: rgba(23, 30, 48, 0.76); --glass-2: rgba(31, 41, 65, 0.92);
   --glass-border: rgba(255, 255, 255, 0.10);
   --surface: #1c253b; --surface-2: #151d2f;
   --ok: #6ee077; --ok-bg: rgba(110, 224, 119, 0.15);
@@ -56,23 +56,20 @@ html, body { margin: 0; min-height: 100vh; background: var(--canvas-bg) fixed; c
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
-svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .mono { font-family: var(--mono); font-size: 12px; }
 .muted { color: var(--muted); }
 
-/* Login */
 .login { min-height: 100vh; display: grid; place-items: center; padding: 18px; }
 .login-card { width: 100%; max-width: 420px; background: var(--glass-2); backdrop-filter: blur(18px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 28px; box-shadow: var(--shadow-lg); }
 .login-card h1 { margin: 14px 0 6px; font-size: 20px; font-weight: 700; }
 .login-card p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
 
-/* Shell (Unified Axentra Glassmorphic Topbar + Main) */
 .shell { max-width: 1440px; margin: 0 auto; padding: 16px 20px 48px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--glass); backdrop-filter: blur(18px); border: 1px solid var(--glass-border); border-radius: 99px; padding: 10px 18px; box-shadow: var(--shadow); position: sticky; top: 12px; z-index: 30; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
 .brand-badge { width: 34px; height: 34px; border-radius: 50%; background: var(--panel-bg); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
 .nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.nav a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 99px; color: var(--ink-2); text-decoration: none; font-weight: 600; font-size: 13px; transition: background .15s; }
+.nav a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 99px; color: var(--ink-2); text-decoration: none; font-weight: 600; font-size: 13px; }
 .nav a:hover { background: var(--blue-soft); }
 .nav a[aria-current="page"] { background: var(--blue); color: #ffffff; }
 .nav .cnt { font-size: 12px; padding: 0 7px; border-radius: 99px; background: rgba(255,255,255,0.18); }
@@ -81,13 +78,12 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.err { background: var(--err); }
 
-/* Cards & Buttons */
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 22px 0 14px; }
 .page-head h1 { margin: 0; font-size: 22px; font-weight: 700; }
 .page-head .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
 .card { background: var(--glass); backdrop-filter: blur(18px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 18px 20px; box-shadow: var(--shadow); }
 .blue-card { background: var(--panel-bg); color: #ffffff; border-radius: 22px; padding: 16px 18px; box-shadow: var(--shadow); }
-.blue-card .muted { color: rgba(255,255,255,0.82); }
+.blue-card .muted { color: rgba(255,255,255,0.84); }
 .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
 .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
@@ -106,7 +102,7 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 input[type=text], input[type=password], select, textarea { width: 100%; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; padding: 8px 12px; font-size: 13px; }
 input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--blue-ink); outline-offset: 2px; }
 .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-.filters > select, .filters > input[type=text] { width: auto; min-width: 160px; border-radius: 99px; }
+.filters > select { width: auto; min-width: 180px; border-radius: 99px; }
 
 .badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .b-ok { background: var(--ok-bg); color: var(--ok); }
@@ -127,7 +123,6 @@ th { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: upp
 tr.denied-row td { background: var(--err-bg); }
 .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
-/* Modal & Toast */
 .overlay { position: fixed; inset: 0; background: rgba(8, 12, 20, 0.58); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
 .modal { width: 100%; max-width: 540px; max-height: calc(100vh - 32px); overflow: auto; background: var(--glass-2); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 22px; box-shadow: var(--shadow-lg); }
 .modal h3 { margin: 0 0 12px; font-size: 18px; }
@@ -139,131 +134,119 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
 </style>
 </head>
 <body>
-<!-- Login -->
 <div class="login" id="login" hidden>
   <div class="login-card">
-    <div class="brand"><span class="brand-badge">IVO</span><span>IVO Gateway · Meja Tengah IVO</span></div>
-    <h1>Masuk ke Admin Gateway</h1>
-    <p>Masukkan <span class="mono">MUSE2API_ADMIN_KEY</span> untuk mengelola 4 Brand Combo, LaneTuner, API Keys Pimpinan, Tasks &amp; Audit Log.</p>
+    <div class="brand"><span class="brand-badge">IVO</span><span>Pusat Koneksi Muse · 4 Perusahaan</span></div>
+    <h1>Masuk ke Ruang Pengelola</h1>
+    <p>Masukkan Kunci Admin untuk mengatur jalur 4 perusahaan, login akun Muse, hak akses tim, dan riwayat aktivitas.</p>
     <form id="login-form">
-      <label class="f">Admin Key<input type="password" id="login-key" required autocomplete="current-password" placeholder="Masukkan admin key"></label>
+      <label class="f">Kunci Admin<input type="password" id="login-key" required autocomplete="current-password" placeholder="Masukkan kunci admin"></label>
       <div class="errbox" id="login-err" hidden></div>
-      <div style="margin-top:14px"><button class="btn primary" type="submit" style="width:100%;justify-content:center">Masuk ke Dashboard</button></div>
+      <div style="margin-top:14px"><button class="btn primary" type="submit" style="width:100%;justify-content:center">Masuk</button></div>
     </form>
   </div>
 </div>
 
-<!-- App Shell -->
 <div class="shell" id="app" hidden>
   <header class="topbar">
     <div class="brand">
       <span class="brand-badge">IVO</span>
       <div>
-        <div>IVO Gateway</div>
-        <div class="muted" style="font-size:12px" id="ver-label">muse2api · Meja Tengah IVO</div>
+        <div>Pusat Koneksi Muse</div>
+        <div class="muted" style="font-size:12px" id="ver-label">4 Perusahaan · Meja Tengah IVO</div>
       </div>
     </div>
-    <nav class="nav" aria-label="Menu Gateway">
-      <a href="#overview" data-page="overview" aria-current="page">Overview</a>
-      <a href="#combos" data-page="combos">Combos <span class="cnt" id="cnt-combos">0</span></a>
-      <a href="#accounts" data-page="accounts">Accounts <span class="cnt" id="cnt-accounts">0</span></a>
-      <a href="#keys" data-page="keys">API Keys <span class="cnt" id="cnt-keys">0</span></a>
-      <a href="#tasks" data-page="tasks">Tasks</a>
-      <a href="#requests" data-page="requests">Requests</a>
+    <nav class="nav" aria-label="Menu Utama">
+      <a href="#overview" data-page="overview" aria-current="page">Ringkasan</a>
+      <a href="#combos" data-page="combos">4 Perusahaan <span class="cnt" id="cnt-combos">0</span></a>
+      <a href="#accounts" data-page="accounts">Akun Login Muse <span class="cnt" id="cnt-accounts">0</span></a>
+      <a href="#keys" data-page="keys">Hak Akses Tim <span class="cnt" id="cnt-keys">0</span></a>
+      <a href="#tasks" data-page="tasks">Daftar Tugas</a>
+      <a href="#requests" data-page="requests">Riwayat Aktivitas</a>
     </nav>
     <div class="top-tools">
       <div class="health-pill"><span class="dot" id="h-dot"></span><span id="h-txt">Memeriksa…</span></div>
-      <button class="btn sm" type="button" id="btn-theme">Tema</button>
-      <button class="btn sm" type="button" id="btn-refresh">Refresh</button>
+      <button class="btn sm" type="button" id="btn-theme">Ganti Tema</button>
+      <button class="btn sm" type="button" id="btn-refresh">Segarkan</button>
       <button class="btn sm danger" type="button" id="btn-logout">Keluar</button>
     </div>
   </header>
 
-  <!-- 1. OVERVIEW -->
   <section id="page-overview">
     <div class="page-head">
-      <div><h1>Overview IVO Gateway</h1><div class="sub">Status 4 Brand Combo, kapasitas LaneTuner VM, dan metrik trafik 24 jam.</div></div>
+      <div><h1>Ringkasan Koneksi Muse</h1><div class="sub">Kondisi server, pemakaian kuota 4 perusahaan, dan jumlah pekerjaan 24 jam terakhir.</div></div>
     </div>
     <div class="tiles" id="ov-tiles"></div>
-    <h2 style="font-size:15px;margin:18px 0 10px">4 Brand Combos Aktif</h2>
+    <h2 style="font-size:15px;margin:18px 0 10px">4 Perusahaan Terhubung</h2>
     <div class="grid-4" id="ov-combos"></div>
   </section>
 
-  <!-- 2. COMBOS -->
   <section id="page-combos" hidden>
     <div class="page-head">
-      <div><h1>Brand Combos</h1><div class="sub">Routing per brand (<span class="mono">admin-dj</span>, <span class="mono">bikin-jingle</span>, <span class="mono">indovoiceover</span>, <span class="mono">print-pose</span>) dengan afinitas thread &amp; kuota gabungan.</div></div>
-      <button class="btn primary" type="button" id="btn-new-combo">+ Buat Combo</button>
+      <div><h1>Jalur 4 Perusahaan</h1><div class="sub">Setiap perusahaan memiliki ruang obrolan tetap di Muse agar konteks pekerjaan selalu nyambung.</div></div>
+      <button class="btn primary" type="button" id="btn-new-combo">+ Tambah Jalur Brand</button>
     </div>
     <div class="grid-3" id="combos-grid"></div>
   </section>
 
-  <!-- 3. ACCOUNTS & LANETUNER -->
   <section id="page-accounts" hidden>
     <div class="page-head">
-      <div><h1>Accounts &amp; LaneTuner</h1><div class="sub">Pool akun muse.ai dengan paralelisme adaptif (<span class="mono">cap / auto / busy / queued / creating</span>) &amp; guard RAM 600 MB.</div></div>
-      <div class="row">
-        <button class="btn" type="button" id="btn-import-acc">+ Import Cookie Akun</button>
-      </div>
+      <div><h1>Akun Login Muse</h1><div class="sub">Daftar akun muse.ai milik 4 perusahaan dan pengaturan otomatis beban kerja agar server tetap ringan.</div></div>
+      <button class="btn primary" type="button" id="btn-import-acc">+ Tambah Akun Muse</button>
     </div>
     <div class="grid-3" id="accounts-grid"></div>
   </section>
 
-  <!-- 4. API KEYS -->
   <section id="page-keys" hidden>
     <div class="page-head">
-      <div><h1>API Keys Pimpinan &amp; Layanan</h1><div class="sub">Kontrol akses per-key (<span class="mono">allow: list[str]</span> — kosong berarti akses semua model &amp; combo).</div></div>
-      <button class="btn primary" type="button" id="btn-new-key">+ Buat API Key</button>
+      <div><h1>Hak Akses Tim &amp; Pimpinan</h1><div class="sub">Atur siapa saja yang boleh terhubung dan batasi perusahaan mana yang diizinkan untuk tiap orang.</div></div>
+      <button class="btn primary" type="button" id="btn-new-key">+ Buat Akses Baru</button>
     </div>
     <div class="card tablewrap">
       <table>
-        <thead><tr><th>Nama Key</th><th>Prefix</th><th>Allow-List (Combo/Model)</th><th>Status</th><th>24h Req</th><th>24h Err</th><th>Aksi</th></tr></thead>
+        <thead><tr><th>Pemegang Akses</th><th>Kode Pengenal</th><th>Perusahaan yang Diizinkan</th><th>Status</th><th>Dipakai Hari Ini</th><th>Kendala</th><th>Pengaturan</th></tr></thead>
         <tbody id="keys-tbody"></tbody>
       </table>
     </div>
   </section>
 
-  <!-- 5. TASKS -->
   <section id="page-tasks" hidden>
     <div class="page-head">
-      <div><h1>Background Tasks &amp; Webhooks</h1><div class="sub">Daftar tugas <span class="mono">/v1/tasks</span> &amp; <span class="mono">/v1/videos</span> beserta status pengiriman webhook HMAC.</div></div>
+      <div><h1>Daftar Tugas di Belakang Layar</h1><div class="sub">Pekerjaan yang dititipkan ke Muse dan status pengirimannya ke Dashboard.</div></div>
     </div>
     <div class="card tablewrap">
       <table>
-        <thead><tr><th>ID Task</th><th>Model / Combo</th><th>Kind</th><th>Status</th><th>Webhook</th><th>Durasi</th><th>Thread / Media</th><th>Aksi</th></tr></thead>
+        <thead><tr><th>Kode Tugas</th><th>Tujuan</th><th>Jenis</th><th>Status Pekerjaan</th><th>Laporan ke Dashboard</th><th>Waktu Kerja</th><th>Hasil</th><th>Tindakan</th></tr></thead>
         <tbody id="tasks-tbody"></tbody>
       </table>
     </div>
   </section>
 
-  <!-- 6. REQUESTS AUDIT -->
   <section id="page-requests" hidden>
     <div class="page-head">
-      <div><h1>Audit Log Requests</h1><div class="sub">Riwayat panggilan <span class="mono">/v1/*</span> termasuk percobaan akses ditolak (<span class="mono">403 model_not_allowed</span>).</div></div>
+      <div><h1>Riwayat Aktivitas</h1><div class="sub">Catatan lengkap siapa memakai perusahaan mana, termasuk jika ada percobaan akses yang ditolak.</div></div>
     </div>
     <div class="filters">
-      <select id="rf-key"><option value="">Semua API Key</option></select>
-      <select id="rf-combo"><option value="">Semua Combo</option></select>
+      <select id="rf-key"><option value="">Semua Pemegang Akses</option></select>
+      <select id="rf-combo"><option value="">Semua Perusahaan</option></select>
       <select id="rf-status">
-        <option value="">Semua Status</option>
-        <option value="2xx">2xx Sukses</option>
-        <option value="denied">403 Denied (Allow-list)</option>
-        <option value="4xx">4xx Client Error</option>
-        <option value="5xx">5xx Upstream Error</option>
-        <option value="failed">Task Failed</option>
+        <option value="">Semua Hasil</option>
+        <option value="2xx">Berhasil</option>
+        <option value="denied">Ditolak (Tidak Punya Izin Brand)</option>
+        <option value="failed">Tugas Gagal</option>
+        <option value="5xx">Gangguan Koneksi Muse</option>
       </select>
-      <label class="chk"><input type="checkbox" id="rf-polls" checked> Sembunyikan Poll</label>
+      <label class="chk"><input type="checkbox" id="rf-polls" checked> Sembunyikan pengecekan otomatis</label>
     </div>
     <div class="card tablewrap">
       <table>
-        <thead><tr><th>Waktu</th><th>Method &amp; Path</th><th>Model / Combo</th><th>API Key</th><th>Akun</th><th>Status</th><th>Latensi</th></tr></thead>
+        <thead><tr><th>Jam</th><th>Aktivitas</th><th>Perusahaan / Tujuan</th><th>Oleh Siapa</th><th>Akun Muse</th><th>Hasil</th><th>Kecepatan</th></tr></thead>
         <tbody id="req-tbody"></tbody>
       </table>
     </div>
   </section>
 </div>
 
-<!-- Modal -->
 <div class="overlay" id="overlay" hidden>
   <div class="modal" role="dialog" aria-modal="true">
     <h3 id="m-title"></h3>
@@ -279,6 +262,23 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const state = { page: "overview", status: {}, combos: [], accounts: [], keys: [], tasks: [], requests: [] };
+
+  const BRAND_LABEL = { "admin-dj": "Admin DJ", "bikin-jingle": "Bikin Jingle", "indovoiceover": "Indovoiceover", "print-pose": "Print & Pose", "muse-image": "Buat Gambar", "muse-video": "Buat Video", "muse-chat": "Muse Chat Umum" };
+  const STRAT_LABEL = { affinity: "Obrolan Tetap", round_robin: "Giliran Bergantian", lru: "Akun Paling Senggang", fusion: "Semua Akun Sekaligus" };
+  const KIND_LABEL = { chat: "Obrolan & Teks", image: "Gambar", video: "Video" };
+  const KEY_LABEL = { "claude-orchestrator": "Asisten Otomatis (Claude)", "dashdimsum-dashboard": "Dashboard Utama CEO", "om-bobi": "Om Bobi", ceo: "CEO", coo: "COO", cto: "CTO", admin: "Admin Pengelola", legacy: "Kunci Utama Server" };
+  const TASK_LABEL = { queued: "Menunggu Giliran", running: "Sedang Dikerjakan", succeeded: "Selesai", failed: "Gagal", cancelled: "Dibatalkan" };
+  const WH_LABEL = { delivered: "Sudah Masuk Dashboard", pending: "Sedang Dikirim", failed: "Belum Terkirim" };
+
+  const fBrand = (x) => BRAND_LABEL[x] || x || "—";
+  const fKey = (x) => KEY_LABEL[x] || x || "—";
+  const fPath = (m, p) => {
+    if ((p || "").includes("/chat/completions") || (p || "").includes("/responses")) return "Chat Langsung";
+    if (p === "/v1/tasks" && m === "POST") return "Titip Tugas Baru";
+    if ((p || "").includes("/images")) return "Buat Gambar";
+    if ((p || "").includes("/videos")) return "Buat Video";
+    return `${m || ""} ${p || ""}`;
+  };
 
   const getKey = () => localStorage.getItem(STORE) || "";
   const setKey = (v) => v ? localStorage.setItem(STORE, v) : localStorage.removeItem(STORE);
@@ -301,11 +301,11 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
     });
     if (r.status === 401) {
       setKey("");
-      showLogin("Admin key tidak valid atau sesi berakhir.");
+      showLogin("Kunci admin salah atau sesi telah berakhir.");
       throw new Error("unauthorized");
     }
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data?.error?.message || `HTTP ${r.status}`);
+    if (!r.ok) throw new Error(data?.error?.message || `Gagal (${r.status})`);
     return data;
   }
 
@@ -354,7 +354,7 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
     document.documentElement.dataset.theme = next;
     localStorage.setItem("muse2api.theme", next);
   };
-  $("btn-refresh").onclick = () => refreshAll().then(() => toast("Data disegarkan"));
+  $("btn-refresh").onclick = () => refreshAll().then(() => toast("Data terbaru dimuat"));
 
   async function refreshAll() {
     const [st, stats, cmb, acc, keys, tasks] = await Promise.all([
@@ -372,14 +372,16 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
     state.keys = keys.data || [];
     state.tasks = tasks.data || [];
 
-    $("ver-label").textContent = `v${st.version} · driver ${(st.driver && st.driver.driver) || "browser"} · RAM bebas ${st.lanes?.free_ram_mb ?? "-"} MB`;
+    const ramGb = st.lanes?.free_ram_mb != null ? (Number(st.lanes.free_ram_mb) / 1024).toFixed(1).replace(".", ",") : "-";
+    const isMock = st.driver?.driver === "mock";
+    $("ver-label").textContent = `${isMock ? "Mode Simulasi" : "Terhubung ke Muse"} · Sisa memori server ${ramGb} GB`;
     $("cnt-combos").textContent = state.combos.length;
     $("cnt-accounts").textContent = state.accounts.length;
     $("cnt-keys").textContent = state.keys.filter((k) => !k.revoked).length;
 
-    const avail = st.accounts?.available || 0;
-    $("h-dot").className = "dot " + (st.lanes?.emergency_low_ram ? "err" : avail > 0 ? "ok" : "warn");
-    $("h-txt").textContent = st.lanes?.emergency_low_ram ? "Guard RAM <600MB Aktif" : `${avail}/${st.accounts?.total || 0} Akun Siap`;
+    const loggedIn = state.accounts.filter((a) => a.has_cookies).length;
+    $("h-dot").className = "dot " + (st.lanes?.emergency_low_ram ? "err" : loggedIn > 0 ? "ok" : "warn");
+    $("h-txt").textContent = st.lanes?.emergency_low_ram ? "Memori Hampir Penuh" : `${loggedIn}/${state.accounts.length} Akun Sudah Login`;
 
     renderOverview();
     renderCombos();
@@ -393,77 +395,76 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
   function renderOverview() {
     const s = state.stats || {};
     const l = state.status.lanes || {};
+    const ramGb = l.free_ram_mb != null ? (Number(l.free_ram_mb) / 1024).toFixed(1).replace(".", ",") : "0";
     $("ov-tiles").innerHTML = [
-      `<div class="card tile"><div class="k">Requests (24h)</div><div class="v">${s.total || 0}</div><div class="s">${s.errors || 0} error · p95 ${s.latency_ms?.p95 ?? 0} ms</div></div>`,
-      `<div class="card tile"><div class="k">Brand Combos</div><div class="v">${state.combos.length}</div><div class="s">Routing afinitas per brand</div></div>`,
-      `<div class="card tile"><div class="k">LaneTuner (${esc(l.mode || "auto")})</div><div class="v">Max ${l.max_lanes || 4}</div><div class="s">RAM bebas ${l.free_ram_mb ?? 0} MB ${l.emergency_low_ram ? "· GUARD AKTIF" : ""}</div></div>`,
-      `<div class="card tile"><div class="k">API Keys Aktif</div><div class="v">${state.keys.filter((k) => !k.revoked).length}</div><div class="s">Kontrol akses per-pimpinan</div></div>`,
+      `<div class="card tile"><div class="k">Aktivitas Hari Ini</div><div class="v">${s.total || 0}</div><div class="s">${s.errors || 0} kendala tercatat</div></div>`,
+      `<div class="card tile"><div class="k">Perusahaan Terhubung</div><div class="v">${state.combos.length} Brand</div><div class="s">Ruang obrolan tetap per brand</div></div>`,
+      `<div class="card tile"><div class="k">Kondisi Server</div><div class="v">${l.emergency_low_ram ? "Penuh" : "Lega & Aman"}</div><div class="s">Sisa memori ${ramGb} GB · Maks ${l.max_lanes || 4} tugas/akun</div></div>`,
+      `<div class="card tile"><div class="k">Akses Tim Aktif</div><div class="v">${state.keys.filter((k) => !k.revoked).length} Orang</div><div class="s">Izin per perusahaan aktif</div></div>`,
     ].join("");
 
     $("ov-combos").innerHTML = state.combos.map((c) => {
       const pct = c.weekly_used_pct != null ? `${c.weekly_used_pct}%` : "Belum dicek";
-      const w = c.weekly_used_pct != null ? Math.min(100, c.weekly_used_pct) : 12;
+      const w = c.weekly_used_pct != null ? Math.min(100, c.weekly_used_pct) : 8;
       return `<div class="blue-card">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <b style="font-size:16px">${esc(c.name)}</b>
-          <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff">${esc(c.strategy)} · ${esc(c.kind)}</span>
+          <b style="font-size:16px">${esc(fBrand(c.name))}</b>
+          <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff">${esc(STRAT_LABEL[c.strategy] || c.strategy)}</span>
         </div>
-        <div class="muted" style="font-size:12px;margin-top:6px">${c.account_ids.length} akun terhubung · ${c.requests_24h || 0} req (24j)</div>
+        <div class="muted" style="font-size:12px;margin-top:6px">${c.account_ids.length} akun dipakai · ${c.requests_24h || 0} aktivitas hari ini</div>
         <div class="qbar"><b style="width:${w}%"></b></div>
-        <div class="muted" style="font-size:12px;margin-top:5px">Kuota mingguan terpakai: <b>${pct}</b></div>
+        <div class="muted" style="font-size:12px;margin-top:5px">Pemakaian kuota minggu ini: <b>${pct}</b></div>
       </div>`;
-    }).join("") || `<div class="card muted">Belum ada combo. Klik tab Combos untuk membuat.</div>`;
+    }).join("") || `<div class="card muted">Belum ada jalur perusahaan.</div>`;
   }
 
   function renderCombos() {
     $("combos-grid").innerHTML = state.combos.map((c) => `
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <div><b style="font-size:16px">${esc(c.name)}</b><div class="mono muted">${esc(c.id)}</div></div>
-          <span class="badge b-info">${esc(c.strategy)} · ${esc(c.kind)}</span>
+          <div><b style="font-size:16px">${esc(fBrand(c.name))}</b><div class="muted" style="font-size:12px">${esc(KIND_LABEL[c.kind] || c.kind)}</div></div>
+          <span class="badge b-info">${esc(STRAT_LABEL[c.strategy] || c.strategy)}</span>
         </div>
-        ${c.warning ? `<div class="warnbox">${esc(c.warning)}</div>` : ""}
-        <div style="margin-top:10px;font-size:13px"><b>Akun Kandidat:</b> ${(c.members || []).map((m) => `<span class="badge ${m.has_cookies ? "b-ok" : "b-warn"}">${esc(m.label)}</span>`).join(" ") || "-"}</div>
-        <div class="muted" style="font-size:12px;margin-top:8px">Kuota gabungan: ${c.weekly_used_pct != null ? c.weekly_used_pct + "%" : "—"} · 24h request: ${c.requests_24h || 0}</div>
+        ${c.warning ? `<div class="warnbox">Mode ini menjalankan semua akun sekaligus sehingga kuota semua akun ikut terpotong.</div>` : ""}
+        <div style="margin-top:10px;font-size:13px"><b>Akun Muse:</b> ${(c.members || []).map((m) => `<span class="badge ${m.has_cookies ? "b-ok" : "b-warn"}">${esc(m.label)}: ${m.has_cookies ? "Sudah Login" : "Belum Login"}</span>`).join(" ") || "-"}</div>
+        <div class="muted" style="font-size:12px;margin-top:8px">Kuota minggu ini: ${c.weekly_used_pct != null ? c.weekly_used_pct + "%" : "Belum dicek"} · ${c.requests_24h || 0} aktivitas hari ini</div>
         <div class="row" style="margin-top:14px">
-          <button class="btn sm" data-edit-combo="${esc(c.id)}">Edit</button>
+          <button class="btn sm" data-edit-combo="${esc(c.id)}">Pengaturan</button>
           <button class="btn sm danger" data-del-combo="${esc(c.id)}">Hapus</button>
         </div>
       </div>
-    `).join("") || `<div class="card muted">Belum ada combo terdaftar.</div>`;
+    `).join("") || `<div class="card muted">Belum ada jalur perusahaan terdaftar.</div>`;
   }
 
   function openComboModal(existing = null) {
     const checks = state.accounts.map((a) => {
       const checked = existing ? existing.account_ids.includes(a.id) : false;
-      return `<label class="chk"><input type="checkbox" name="cmb-acc" value="${esc(a.id)}" ${checked ? "checked" : ""}> ${esc(a.label || a.id)} <span class="mono muted">(${esc(a.id)})</span></label>`;
-    }).join("") || `<div class="errbox">Tambahkan minimal 1 akun terlebih dahulu di tab Accounts.</div>`;
+      return `<label class="chk"><input type="checkbox" name="cmb-acc" value="${esc(a.id)}" ${checked ? "checked" : ""}> ${esc(a.label || a.id)} (${a.has_cookies ? "Sudah Login" : "Belum Login"})</label>`;
+    }).join("") || `<div class="errbox">Tambahkan minimal 1 akun Muse terlebih dahulu.</div>`;
 
-    openModal(existing ? `Edit Combo ${existing.name}` : "Buat Brand Combo Baru", `
-      <label class="f">Nama Combo (dipakai sebagai field model)<input type="text" id="cf-name" value="${esc(existing?.name || "")}" placeholder="mis. admin-dj"></label>
-      <label class="f">Strategi Routing
+    openModal(existing ? `Pengaturan Jalur — ${fBrand(existing.name)}` : "Tambah Jalur Perusahaan Baru", `
+      <label class="f">Kode / Nama Brand<input type="text" id="cf-name" value="${esc(existing?.name || "")}" placeholder="Contoh: admin-dj"></label>
+      <label class="f">Cara Pembagian Kerja
         <select id="cf-strat">
-          ${["affinity","round_robin","lru","fusion"].map((s) => `<option value="${s}" ${existing?.strategy === s ? "selected" : ""}>${s}</option>`).join("")}
+          <option value="affinity" ${existing?.strategy === "affinity" ? "selected" : ""}>Obrolan Tetap — 1 akun tetap agar percakapan nyambung</option>
+          <option value="round_robin" ${existing?.strategy === "round_robin" ? "selected" : ""}>Giliran Bergantian — bagi rata ke beberapa akun</option>
+          <option value="lru" ${existing?.strategy === "lru" ? "selected" : ""}>Akun Paling Senggang</option>
+          <option value="fusion" ${existing?.strategy === "fusion" ? "selected" : ""}>Semua Akun Sekaligus (Boros Kuota)</option>
         </select>
       </label>
-      <label class="f">Jenis Model (Kind)
-        <select id="cf-kind">
-          ${["chat","image","video"].map((k) => `<option value="${k}" ${existing?.kind === k ? "selected" : ""}>${k}</option>`).join("")}
-        </select>
-      </label>
-      <div class="f">Pilih Akun Kandidat<div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">${checks}</div></div>
-      <label class="chk"><input type="checkbox" id="cf-fusion" ${existing?.strategy === "fusion" ? "checked" : ""}> Saya paham fusion memakai kuota SEMUA akun kandidat sekaligus</label>
+      <div class="f">Pilih Akun Muse<div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">${checks}</div></div>
+      <label class="chk"><input type="checkbox" id="cf-fusion" ${existing?.strategy === "fusion" ? "checked" : ""}> Saya mengerti mode "Semua Akun Sekaligus" memakai kuota semua akun</label>
       <div class="errbox" id="cf-err" hidden></div>
     `, [
       { label: "Batal" },
       {
-        label: "Simpan Combo", cls: "primary",
+        label: "Simpan", cls: "primary",
         onClick: async () => {
           const ids = Array.from(document.querySelectorAll("input[name=cmb-acc]:checked")).map((x) => x.value);
           const payload = {
             name: $("cf-name").value.trim(),
             strategy: $("cf-strat").value,
-            kind: $("cf-kind").value,
+            kind: existing?.kind || "chat",
             account_ids: ids,
             allow_fusion: $("cf-fusion").checked,
           };
@@ -471,7 +472,7 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
             if (existing) await api(`/admin/combos/${encodeURIComponent(existing.id)}`, { method: "PATCH", body: payload });
             else await api("/admin/combos", { method: "POST", body: payload });
             await refreshAll();
-            toast("Combo tersimpan");
+            toast("Pengaturan disimpan");
             return true;
           } catch (e) {
             $("cf-err").hidden = false;
@@ -491,7 +492,7 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
     if (dl) {
       await api(`/admin/combos/${encodeURIComponent(dl.dataset.delCombo)}`, { method: "DELETE" });
       await refreshAll();
-      toast("Combo dihapus");
+      toast("Jalur dihapus");
     }
   };
 
@@ -499,43 +500,36 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
     $("accounts-grid").innerHTML = state.accounts.map((a) => `
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <div><b style="font-size:15px">${esc(a.label || a.id)}</b><div class="mono muted">${esc(a.id)}</div></div>
-          <span class="badge ${a.enabled && a.status === "active" ? "b-ok" : "b-warn"}">${esc(a.enabled ? a.status : "disabled")}</span>
+          <div><b style="font-size:15px">${esc(a.label || a.id)}</b></div>
+          <span class="badge ${a.enabled && a.status === "active" ? "b-ok" : "b-warn"}">${a.enabled ? "Aktif" : "Nonaktif"}</span>
         </div>
         <div class="row" style="margin-top:10px">
-          <span class="badge b-info">Cap: ${a.cap} (${a.auto ? "auto" : "manual"})</span>
-          <span class="badge b-mute">Busy: ${a.busy}</span>
-          <span class="badge ${a.queued ? "b-warn" : "b-mute"}">Queued: ${a.queued}</span>
-          <span class="badge b-mute">Creating: ${a.creating}</span>
+          <span class="badge ${a.has_cookies ? "b-ok" : "b-warn"}">${a.has_cookies ? "Sudah Terhubung ke Muse" : "Belum Login Muse"}</span>
+          <span class="badge b-info">Sedang kerja: ${a.busy} · Antre: ${a.queued} (Maks ${a.cap} sekaligus)</span>
         </div>
-        <div class="row" style="margin-top:8px">
-          <span class="badge ${a.has_cookies ? "b-ok" : "b-warn"}">${a.has_cookies ? "Cookie Terpasang" : "Placeholder (Belum Cookie)"}</span>
-          <span class="badge ${a.vm_reachable ? "b-ok" : "b-err"}">${a.vm_reachable ? "VM Reachable" : "VM Blocked"}</span>
-        </div>
-        ${a.lanes?.warm_reduced ? `<div class="warnbox">Cap = 1 lane: manfaat warm thread berkurang sementara.</div>` : ""}
-        ${a.last_error ? `<div class="errbox mono">${esc(a.last_error)}</div>` : ""}
+        ${a.lanes?.warm_reduced ? `<div class="warnbox">Batas kerja sedang diturunkan ke 1 tugas berurutan agar akun tetap stabil.</div>` : ""}
+        ${a.last_error ? `<div class="errbox">${esc(a.last_error)}</div>` : ""}
         <div class="row" style="margin-top:14px">
-          <button class="btn sm" data-acc-cookie="${esc(a.id)}">Update Cookie</button>
-          <button class="btn sm" data-acc-act="quota" data-id="${esc(a.id)}">Cek Kuota</button>
-          <button class="btn sm" data-acc-act="renew" data-id="${esc(a.id)}">Renew</button>
-          <button class="btn sm" data-acc-act="reset" data-id="${esc(a.id)}">Reset</button>
+          <button class="btn sm primary" data-acc-cookie="${esc(a.id)}">${a.has_cookies ? "Perbarui Login" : "Hubungkan Login"}</button>
+          <button class="btn sm" data-acc-act="quota" data-id="${esc(a.id)}">Cek Sisa Kuota</button>
+          <button class="btn sm" data-acc-act="reset" data-id="${esc(a.id)}">Segarkan Akun</button>
           <button class="btn sm danger" data-acc-act="delete" data-id="${esc(a.id)}">Hapus</button>
         </div>
       </div>
-    `).join("") || `<div class="card muted">Belum ada akun muse.ai.</div>`;
+    `).join("") || `<div class="card muted">Belum ada akun Muse.</div>`;
   }
 
   function openAccountCookieModal(existing = null) {
-    openModal(existing ? `Update Cookie — ${existing.label || existing.id}` : "Import Akun muse.ai Baru", `
-      <label class="f">Label Brand / Akun<input type="text" id="af-label" value="${esc(existing?.label || "")}" placeholder="mis. Admin DJ"></label>
-      <label class="f">Cookie String / JSON Export (disimpan terenkripsi di server, tidak pernah ditampilkan ulang)
-        <textarea id="af-cookies" rows="4" placeholder="hatch_sess=...; hatch_native_auth_device=..."></textarea>
+    openModal(existing ? `Hubungkan Login — ${existing.label || existing.id}` : "Tambah Akun Muse Baru", `
+      <label class="f">Nama Perusahaan / Akun<input type="text" id="af-label" value="${esc(existing?.label || "")}" placeholder="Contoh: Admin DJ"></label>
+      <label class="f">Tempel Data Cookie Sesi Login muse.ai (disimpan aman, tidak pernah ditampilkan ulang)
+        <textarea id="af-cookies" rows="4" placeholder="Tempel teks cookie (hatch_sess=...) atau hasil ekspor ekstensi Cookie"></textarea>
       </label>
       <div class="errbox" id="af-err" hidden></div>
     `, [
       { label: "Batal" },
       {
-        label: "Simpan Cookie", cls: "primary",
+        label: "Simpan Login", cls: "primary",
         onClick: async () => {
           try {
             const label = $("af-label").value.trim();
@@ -544,7 +538,7 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
             if (existing) await api(`/admin/accounts/${encodeURIComponent(existing.id)}`, { method: "PATCH", body: { label, cookies, enabled: true } });
             else await api("/admin/accounts", { method: "POST", body: { label, cookies, enabled: true } });
             await refreshAll();
-            toast("Akun berhasil disimpan");
+            toast("Login akun berhasil disimpan");
             return true;
           } catch (e) {
             $("af-err").hidden = false;
@@ -567,50 +561,53 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
     else if (act === "delete") await api(`/admin/accounts/${encodeURIComponent(id)}`, { method: "DELETE" });
     else await api(`/admin/accounts/${encodeURIComponent(id)}/${act}`, { method: "POST" });
     await refreshAll();
-    toast(`Aksi ${act} selesai`);
+    toast("Selesai diperbarui");
   };
 
   function renderKeys() {
     $("keys-tbody").innerHTML = state.keys.map((k) => `
       <tr>
-        <td><b>${esc(k.name)}</b>${k.note ? `<div class="muted" style="font-size:12px">${esc(k.note)}</div>` : ""}</td>
+        <td><b>${esc(fKey(k.name))}</b>${k.note ? `<div class="muted" style="font-size:12px">${esc(k.note)}</div>` : ""}</td>
         <td class="mono">${esc(k.prefix)}…</td>
-        <td>${(k.allow && k.allow.length) ? k.allow.map((m) => `<span class="badge b-info">${esc(m)}</span>`).join(" ") : `<span class="badge b-ok">Semua Combo &amp; Model</span>`}</td>
-        <td><span class="badge ${k.revoked ? "b-err" : "b-ok"}">${k.revoked ? "Revoked" : "Active"}</span></td>
-        <td>${k.usage?.requests_24h || 0}</td>
+        <td>${(k.allow && k.allow.length) ? k.allow.map((m) => `<span class="badge b-info">${esc(fBrand(m))}</span>`).join(" ") : `<span class="badge b-ok">Semua 4 Perusahaan</span>`}</td>
+        <td><span class="badge ${k.revoked ? "b-err" : "b-ok"}">${k.revoked ? "Dibekukan" : "Aktif"}</span></td>
+        <td>${k.usage?.requests_24h || 0} kali</td>
         <td>${k.usage?.errors_24h || 0}</td>
         <td><div class="row">
-          <button class="btn sm" data-edit-key="${esc(k.id)}">Atur Allow</button>
-          <button class="btn sm" data-rev-key="${esc(k.id)}">${k.revoked ? "Pulihkan" : "Revoke"}</button>
+          <button class="btn sm" data-edit-key="${esc(k.id)}">Ubah Hak Brand</button>
+          <button class="btn sm" data-rev-key="${esc(k.id)}">${k.revoked ? "Aktifkan" : "Bekukan"}</button>
           <button class="btn sm danger" data-del-key="${esc(k.id)}">Hapus</button>
         </div></td>
       </tr>
-    `).join("") || `<tr><td colspan="7" class="muted">Belum ada API key.</td></tr>`;
+    `).join("") || `<tr><td colspan="7" class="muted">Belum ada akses tim.</td></tr>`;
   }
 
   function openKeyModal(existing = null) {
-    openModal(existing ? `Atur Akses Key — ${existing.name}` : "Buat API Key Baru", `
-      <label class="f">Nama Key<input type="text" id="kf-name" value="${esc(existing?.name || "")}" placeholder="mis. ceo"></label>
-      <label class="f">Catatan<input type="text" id="kf-note" value="${esc(existing?.note || "")}" placeholder="Pimpinan / layanan"></label>
-      <label class="f">Allow-List Model/Combo (pisahkan koma; kosongkan untuk akses penuh)
-        <input type="text" id="kf-allow" value="${esc((existing?.allow || []).join(", "))}" placeholder="admin-dj, bikin-jingle">
-      </label>
+    const curAllow = existing?.allow || [];
+    const brands = state.combos.length ? state.combos.map((c) => c.name) : ["admin-dj","bikin-jingle","indovoiceover","print-pose"];
+    const checks = brands.map((b) => `<label class="chk"><input type="checkbox" name="kf-b" value="${esc(b)}" ${curAllow.includes(b) ? "checked" : ""}> ${esc(fBrand(b))}</label>`).join("");
+    openModal(existing ? `Ubah Hak Brand — ${fKey(existing.name)}` : "Buat Akses Baru", `
+      <label class="f">Nama Pemegang Akses<input type="text" id="kf-name" value="${esc(existing?.name || "")}" placeholder="Contoh: manajer-sales"></label>
+      <label class="f">Keterangan (Opsional)<input type="text" id="kf-note" value="${esc(existing?.note || "")}" placeholder="Contoh: Divisi Admin DJ"></label>
+      <div class="f">Centang perusahaan yang diizinkan (biarkan semua kosong untuk mengizinkan SEMUA 4 perusahaan):
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${checks}</div>
+      </div>
     `, [
       { label: "Batal" },
       {
         label: "Simpan", cls: "primary",
         onClick: async () => {
-          const allow = $("kf-allow").value.split(",").map((s) => s.trim()).filter(Boolean);
+          const allow = Array.from(document.querySelectorAll("input[name=kf-b]:checked")).map((x) => x.value);
           const body = { name: $("kf-name").value.trim(), note: $("kf-note").value.trim(), allow };
           if (existing) {
             await api(`/admin/keys/${encodeURIComponent(existing.id)}`, { method: "PATCH", body });
             await refreshAll();
-            toast("Allow-list diperbarui");
+            toast("Hak akses diperbarui");
           } else {
             const res = await api("/admin/keys", { method: "POST", body });
             await refreshAll();
-            setTimeout(() => openModal("Salin API Key Sekarang (Hanya Tampil Sekali)", `
-              <div class="warnbox">Simpan token ini di tempat aman. Server hanya menyimpan hash SHA-256.</div>
+            setTimeout(() => openModal("Salin Kode Akses Ini Sekarang", `
+              <div class="warnbox">Simpan kode ini di tempat aman. Demi keamanan, kode lengkap ini hanya ditampilkan satu kali saja.</div>
               <input type="text" readonly value="${esc(res.api_key)}" class="mono" onclick="this.select()">
             `, [{ label: "Sudah Disimpan", cls: "primary" }]), 50);
           }
@@ -640,16 +637,16 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
   function renderTasks() {
     $("tasks-tbody").innerHTML = state.tasks.map((t) => `
       <tr>
-        <td class="mono">${esc(t.id)}</td>
-        <td><b>${esc(t.model || "-")}</b></td>
-        <td>${esc(t.kind)}</td>
-        <td><span class="badge ${t.status === "succeeded" ? "b-ok" : t.status === "failed" ? "b-err" : "b-info"}">${esc(t.status)}</span></td>
-        <td>${t.webhook_url ? `<span class="badge ${t.webhook_status === "delivered" ? "b-ok" : t.webhook_status === "failed" ? "b-err" : "b-warn"}">${esc(t.webhook_status || "pending")}</span>` : `<span class="muted">—</span>`}</td>
-        <td>${t.duration_sec != null ? `${t.duration_sec}s` : "—"}</td>
-        <td>${t.thread_url ? `<a href="${esc(t.thread_url)}" target="_blank" rel="noopener">Thread</a>` : (t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">Media</a>` : "—")}</td>
-        <td>${(t.status === "queued" || t.status === "running") ? `<button class="btn sm danger" data-cancel-task="${esc(t.id)}">Cancel</button>` : ""}</td>
+        <td class="mono">${esc((t.id || "").replace("task_", "#").slice(0, 9))}</td>
+        <td><b>${esc(fBrand(t.model))}</b></td>
+        <td>${esc(KIND_LABEL[t.kind] || t.kind)}</td>
+        <td><span class="badge ${t.status === "succeeded" ? "b-ok" : t.status === "failed" ? "b-err" : "b-info"}">${esc(TASK_LABEL[t.status] || t.status)}</span></td>
+        <td>${t.webhook_url ? `<span class="badge ${t.webhook_status === "delivered" ? "b-ok" : t.webhook_status === "failed" ? "b-err" : "b-warn"}">${esc(WH_LABEL[t.webhook_status] || "Menunggu")}</span>` : `<span class="muted">—</span>`}</td>
+        <td>${t.duration_sec != null ? `${t.duration_sec} detik` : "—"}</td>
+        <td>${t.thread_url ? `<a href="${esc(t.thread_url)}" target="_blank" rel="noopener">Buka Percakapan</a>` : (t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">Lihat Media</a>` : "—")}</td>
+        <td>${(t.status === "queued" || t.status === "running") ? `<button class="btn sm danger" data-cancel-task="${esc(t.id)}">Batalkan</button>` : ""}</td>
       </tr>
-    `).join("") || `<tr><td colspan="8" class="muted">Belum ada background task.</td></tr>`;
+    `).join("") || `<tr><td colspan="8" class="muted">Belum ada tugas di belakang layar.</td></tr>`;
   }
 
   $("tasks-tbody").onclick = async (e) => {
@@ -657,15 +654,15 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
     if (!b) return;
     await api(`/admin/tasks/${encodeURIComponent(b.dataset.cancelTask)}/cancel`, { method: "POST" });
     await refreshAll();
-    toast("Task dibatalkan");
+    toast("Tugas dibatalkan");
   };
 
   function populateReqFilters() {
     const kv = $("rf-key").value, cv = $("rf-combo").value;
-    $("rf-key").innerHTML = `<option value="">Semua API Key</option><option value="legacy">legacy</option><option value="admin">admin</option>` +
-      state.keys.map((k) => `<option value="${esc(k.id)}">${esc(k.name)}</option>`).join("");
-    $("rf-combo").innerHTML = `<option value="">Semua Combo</option>` +
-      state.combos.map((c) => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");
+    $("rf-key").innerHTML = `<option value="">Semua Pemegang Akses</option>` +
+      state.keys.map((k) => `<option value="${esc(k.id)}">${esc(fKey(k.name))}</option>`).join("");
+    $("rf-combo").innerHTML = `<option value="">Semua Perusahaan</option>` +
+      state.combos.map((c) => `<option value="${esc(c.name)}">${esc(fBrand(c.name))}</option>`).join("");
     $("rf-key").value = kv;
     $("rf-combo").value = cv;
   }
@@ -680,14 +677,14 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
     $("req-tbody").innerHTML = (res.data || []).map((r) => `
       <tr class="${r.denied ? "denied-row" : ""}">
         <td class="mono">${new Date(r.ts * 1000).toLocaleTimeString("id-ID")}</td>
-        <td class="mono">${esc(r.method)} ${esc(r.path)}</td>
-        <td>${esc(r.combo || r.model || "—")}</td>
-        <td>${esc(r.key_name || r.key_id || "—")}</td>
-        <td class="mono">${esc(r.account_id || "—")}</td>
-        <td><span class="badge ${r.denied || r.status_code >= 400 ? "b-err" : "b-ok"}">${r.status_code}${r.denied ? " DENIED" : ""}</span></td>
-        <td class="mono">${r.latency_ms} ms</td>
+        <td>${esc(fPath(r.method, r.path))}</td>
+        <td>${esc(fBrand(r.combo || r.model))}</td>
+        <td>${esc(fKey(r.key_name || r.key_id))}</td>
+        <td>${esc(r.account_id === "anonymous" ? "Simulasi" : (r.account_id || "—"))}</td>
+        <td><span class="badge ${r.denied || r.status_code >= 400 ? "b-err" : "b-ok"}">${r.denied ? "Ditolak (Tidak Punya Izin Brand)" : (r.status_code < 300 ? "Berhasil" : "Gagal")}</span></td>
+        <td class="mono">${r.latency_ms >= 1000 ? (r.latency_ms / 1000).toFixed(1) + " detik" : r.latency_ms + " ms"}</td>
       </tr>
-    `).join("") || `<tr><td colspan="7" class="muted">Tidak ada log yang cocok.</td></tr>`;
+    `).join("") || `<tr><td colspan="7" class="muted">Belum ada catatan aktivitas yang cocok.</td></tr>`;
   }
 
   ["rf-key", "rf-combo", "rf-status", "rf-polls"].forEach((id) => $(id).onchange = loadRequests);
