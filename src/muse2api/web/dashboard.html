@@ -264,7 +264,7 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
   const state = { page: "overview", status: {}, combos: [], accounts: [], keys: [], tasks: [], requests: [] };
 
   const BRAND_LABEL = { "admin-dj": "Admin DJ", "bikin-jingle": "Bikin Jingle", "indovoiceover": "Indovoiceover", "print-pose": "Print & Pose", "muse-image": "Buat Gambar", "muse-video": "Buat Video", "muse-chat": "Muse Chat Umum" };
-  const STRAT_LABEL = { affinity: "Obrolan Tetap", round_robin: "Giliran Bergantian", lru: "Akun Paling Senggang", fusion: "Semua Akun Sekaligus" };
+  const STRAT_LABEL = { affinity: "Connect", round_robin: "Giliran Bergantian", lru: "Akun Paling Senggang", fusion: "Semua Akun Sekaligus" };
   const KIND_LABEL = { chat: "Obrolan & Teks", image: "Gambar", video: "Video" };
   const KEY_LABEL = { "claude-orchestrator": "Asisten Otomatis (Claude)", "dashdimsum-dashboard": "Dashboard Utama CEO", "om-bobi": "Om Bobi", ceo: "CEO", coo: "COO", cto: "CTO", admin: "Admin Pengelola", legacy: "Kunci Utama Server" };
   const TASK_LABEL = { queued: "Menunggu Giliran", running: "Sedang Dikerjakan", succeeded: "Selesai", failed: "Gagal", cancelled: "Dibatalkan" };
@@ -446,7 +446,7 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
       <label class="f">Kode / Nama Brand<input type="text" id="cf-name" value="${esc(existing?.name || "")}" placeholder="Contoh: admin-dj"></label>
       <label class="f">Cara Pembagian Kerja
         <select id="cf-strat">
-          <option value="affinity" ${existing?.strategy === "affinity" ? "selected" : ""}>Obrolan Tetap — 1 akun tetap agar percakapan nyambung</option>
+          <option value="affinity" ${existing?.strategy === "affinity" ? "selected" : ""}>Connect — 1 akun tetap agar percakapan nyambung</option>
           <option value="round_robin" ${existing?.strategy === "round_robin" ? "selected" : ""}>Giliran Bergantian — bagi rata ke beberapa akun</option>
           <option value="lru" ${existing?.strategy === "lru" ? "selected" : ""}>Akun Paling Senggang</option>
           <option value="fusion" ${existing?.strategy === "fusion" ? "selected" : ""}>Semua Akun Sekaligus (Boros Kuota)</option>
@@ -505,7 +505,7 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
         </div>
         <div class="row" style="margin-top:10px">
           <span class="badge ${a.has_cookies ? "b-ok" : "b-warn"}">${a.has_cookies ? "Sudah Terhubung ke Muse" : "Belum Login Muse"}</span>
-          <span class="badge b-info">Sedang kerja: ${a.busy} · Antre: ${a.queued} (Maks ${a.cap} sekaligus)</span>
+          <span class="badge b-info">Sedang kerja: ${a.busy} · Antre: ${a.queued} (Max. ${a.cap} Task)</span>
         </div>
         ${a.lanes?.warm_reduced ? `<div class="warnbox">Batas kerja sedang diturunkan ke 1 tugas berurutan agar akun tetap stabil.</div>` : ""}
         ${a.last_error ? `<div class="errbox">${esc(a.last_error)}</div>` : ""}
