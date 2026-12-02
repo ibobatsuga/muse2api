@@ -183,7 +183,7 @@ class AccountPool:
         self,
         store: AccountStore,
         *,
-        strategy: str = "lru",
+        strategy: str = "affinity",
         max_concurrency: int = 1,
         cooldown: float = 120.0,
         acquire_timeout: float = 60.0,
