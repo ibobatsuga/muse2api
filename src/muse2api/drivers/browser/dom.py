@@ -61,8 +61,18 @@ FRESH_THREAD = f"""(() => {{
          && document.querySelectorAll({q(AGENT_BUBBLE)}).length === 0;
 }})()"""
 
+_APPROVAL_DENY_RE = "/^(deny|decline|reject|don.t allow)$/i"
+_ACTIONABLE_APPROVAL_JS = f"""(card => {{
+  if (card.closest('section,aside')) return false;
+  const txt = card.innerText || '';
+  if (/scheduled task|tasks? need review/i.test(txt)) return false;
+  return [...card.querySelectorAll('button,[role=button]')]
+    .some(b => !b.disabled && {_APPROVAL_DENY_RE}.test((b.innerText || '').trim()));
+}})"""
+
 # Snapshot of the conversation used to detect new output after sending.
 CHAT_STATE = f"""(() => {{
+  const isActionableApproval = {_ACTIONABLE_APPROVAL_JS};
   const scrollers = [...document.querySelectorAll('*')].filter(e => {{
     const s = getComputedStyle(e);
     return (s.overflowY === 'auto' || s.overflowY === 'scroll') && e.scrollHeight > e.clientHeight + 50;
@@ -83,20 +93,23 @@ CHAT_STATE = f"""(() => {{
     }};
   }});
   const tail = document.body ? document.body.innerText.slice(-600) : '';
+  const hasApproval = [...document.querySelectorAll({q(APPROVAL_CARD)})].some(isActionableApproval);
   return {{ agentCount: bubbles.length, lastText: last, lastHtml,
             generating: !!document.querySelector({q(STOP_BUTTON)}),
-            approval: !!document.querySelector({q(APPROVAL_CARD)}),
+            approval: hasApproval,
             attachments: atts, tail }};
 }})()"""
 
 
-# Click "Deny" on every pending approval card; the agent then carries on without
-# the action (and the result stays private instead of becoming a public link).
+# Click "Deny" on every pending inline thread approval card (never scheduled-task sidebar cards);
+# the agent then carries on without the action (and the result stays private).
 DENY_APPROVALS = f"""(() => {{
+  const isActionableApproval = {_ACTIONABLE_APPROVAL_JS};
   const denied = [];
   for (const card of document.querySelectorAll({q(APPROVAL_CARD)})) {{
+    if (!isActionableApproval(card)) continue;
     const btn = [...card.querySelectorAll('button,[role=button]')]
-      .find(b => /^(deny|decline|reject|don.t allow)$/i.test((b.innerText || '').trim()));
+      .find(b => {_APPROVAL_DENY_RE}.test((b.innerText || '').trim()));
     if (btn && !btn.disabled) {{
       btn.click();
       denied.push(card.getAttribute('aria-label') || 'approval request');
