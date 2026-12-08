@@ -236,16 +236,18 @@ async def update_account(account_id: str, body: AccountUpdate,
     if body.cookies is not None:
         parsed, parsed_exp = parse_cookies(body.cookies)
         acc.cookies = {k: v for k, v in parsed.items() if v}
-        if parsed_exp:
-            acc.cookie_expires = {**acc.cookie_expires, **parsed_exp}
+        acc.cookie_expires = parsed_exp
         acc.meta.pop("placeholder_cookies", None)
+        acc.meta.pop("hot_page", None)
         acc.status = AccountStatus.ACTIVE
         acc.last_error = None
     if body.cookie_expires is not None:
         acc.cookie_expires = body.cookie_expires
     await svc.pool.upsert(acc)
-    if body.cookies is not None and acc.enabled and acc.cookies:
-        svc.driver.prewarm(acc)
+    if body.cookies is not None:
+        await svc.driver.invalidate_account(acc)
+        if acc.enabled and acc.cookies:
+            svc.driver.prewarm(acc)
     return {"account": _account_view(svc, acc)}
 
 

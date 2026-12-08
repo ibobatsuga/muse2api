@@ -867,6 +867,10 @@ class BrowserDriver(MuseDriver):
             await self._checkin(tab)
             message = f"browser error: {exc}"
             raise UpstreamError(message) from exc
+        except UpstreamAuthError:
+            await self._close_tab(tab)
+            await self._checkin(tab)
+            raise
         except BaseException:
             self._forget(tab)
             await self._checkin(tab)
@@ -1353,6 +1357,16 @@ class BrowserDriver(MuseDriver):
             if not tab.busy:
                 idle.append(tab)
         return idle
+
+    async def invalidate_account(self, account: Account) -> None:
+        """Retire and close existing tabs/context so fresh cookies take effect immediately."""
+        if warm_task := self._warming.pop(account.id, None):
+            warm_task.cancel()
+        self._quota_cache.pop(account.id, None)
+        async with self._tab_cond:
+            idle = self._retire_tabs(account)
+        for tab in idle:
+            await self._close_tab(tab)
 
     async def renew_session(self, account: Account) -> SessionInfo:
         info = await muse.renew_session(account.cookies)
