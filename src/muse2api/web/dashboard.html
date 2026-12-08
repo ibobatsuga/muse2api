@@ -136,9 +136,9 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
 <body>
 <div class="login" id="login" hidden>
   <div class="login-card">
-    <div class="brand"><span class="brand-badge">GW</span><span>Gateway · 4 Perusahaan</span></div>
+    <div class="brand"><span class="brand-badge">GW</span><span>Gateway · 6 Perusahaan</span></div>
     <h1>Masuk ke Ruang Pengelola</h1>
-    <p>Masukkan Kunci Admin untuk mengatur jalur 4 perusahaan, login akun Muse, hak akses tim, dan riwayat aktivitas.</p>
+    <p>Masukkan Kunci Admin untuk mengatur jalur 6 perusahaan, login akun Muse, hak akses tim, dan riwayat aktivitas.</p>
     <form id="login-form">
       <label class="f">Kunci Admin<input type="password" id="login-key" required autocomplete="current-password" placeholder="Masukkan kunci admin"></label>
       <div class="errbox" id="login-err" hidden></div>
@@ -153,12 +153,12 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
       <span class="brand-badge">GW</span>
       <div>
         <div>Gateway</div>
-        <div class="muted" style="font-size:12px" id="ver-label">4 Perusahaan</div>
+        <div class="muted" style="font-size:12px" id="ver-label">6 Perusahaan</div>
       </div>
     </div>
     <nav class="nav" aria-label="Menu Utama">
       <a href="#overview" data-page="overview" aria-current="page">Ringkasan</a>
-      <a href="#combos" data-page="combos">4 Perusahaan <span class="cnt" id="cnt-combos">0</span></a>
+      <a href="#combos" data-page="combos">6 Perusahaan <span class="cnt" id="cnt-combos">0</span></a>
       <a href="#accounts" data-page="accounts">Akun Login Muse <span class="cnt" id="cnt-accounts">0</span></a>
       <a href="#keys" data-page="keys">Hak Akses Tim <span class="cnt" id="cnt-keys">0</span></a>
       <a href="#tasks" data-page="tasks">Daftar Tugas</a>
@@ -174,16 +174,16 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
 
   <section id="page-overview">
     <div class="page-head">
-      <div><h1>Ringkasan Koneksi Muse</h1><div class="sub">Kondisi server, pemakaian kuota 4 perusahaan, dan jumlah pekerjaan 24 jam terakhir.</div></div>
+      <div><h1>Ringkasan Koneksi Muse</h1><div class="sub">Kondisi server, pemakaian kuota 6 perusahaan, dan jumlah pekerjaan 24 jam terakhir.</div></div>
     </div>
     <div class="tiles" id="ov-tiles"></div>
-    <h2 style="font-size:15px;margin:18px 0 10px">4 Perusahaan Terhubung</h2>
+    <h2 style="font-size:15px;margin:18px 0 10px">6 Perusahaan Terhubung</h2>
     <div class="grid-4" id="ov-combos"></div>
   </section>
 
   <section id="page-combos" hidden>
     <div class="page-head">
-      <div><h1>Jalur 4 Perusahaan</h1><div class="sub">Setiap perusahaan memiliki ruang obrolan tetap di Muse agar konteks pekerjaan selalu nyambung.</div></div>
+      <div><h1>Jalur 6 Perusahaan</h1><div class="sub">Setiap perusahaan memiliki ruang obrolan tetap di Muse agar konteks pekerjaan selalu nyambung.</div></div>
       <button class="btn primary" type="button" id="btn-new-combo">+ Tambah Jalur Brand</button>
     </div>
     <div class="grid-3" id="combos-grid"></div>
@@ -191,7 +191,7 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
 
   <section id="page-accounts" hidden>
     <div class="page-head">
-      <div><h1>Akun Login Muse</h1><div class="sub">Daftar akun muse.ai milik 4 perusahaan dan pengaturan otomatis beban kerja agar server tetap ringan.</div></div>
+      <div><h1>Akun Login Muse</h1><div class="sub">Daftar akun muse.ai milik 6 perusahaan dan pengaturan otomatis beban kerja agar server tetap ringan.</div></div>
       <button class="btn primary" type="button" id="btn-import-acc">+ Tambah Akun Muse</button>
     </div>
     <div class="grid-3" id="accounts-grid"></div>
@@ -569,7 +569,7 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
       <tr>
         <td><b>${esc(fKey(k.name))}</b>${k.note ? `<div class="muted" style="font-size:12px">${esc(k.note)}</div>` : ""}</td>
         <td class="mono">${esc(k.prefix)}…</td>
-        <td>${(k.allow && k.allow.length) ? k.allow.map((m) => `<span class="badge b-info">${esc(fBrand(m))}</span>`).join(" ") : `<span class="badge b-ok">Semua 4 Perusahaan</span>`}</td>
+        <td>${(k.allow && k.allow.length) ? k.allow.map((m) => `<span class="badge b-info">${esc(fBrand(m))}</span>`).join(" ") : `<span class="badge b-ok">Semua 6 Perusahaan</span>`}</td>
         <td><span class="badge ${k.revoked ? "b-err" : "b-ok"}">${k.revoked ? "Dibekukan" : "Aktif"}</span></td>
         <td>${k.usage?.requests_24h || 0} kali</td>
         <td>${k.usage?.errors_24h || 0}</td>
