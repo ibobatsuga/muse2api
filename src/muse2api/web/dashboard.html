@@ -263,7 +263,7 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const state = { page: "overview", status: {}, combos: [], accounts: [], keys: [], tasks: [], requests: [] };
 
-  const BRAND_LABEL = { "admin-dj": "Admin DJ", "bikin-jingle": "Bikin Jingle", "indovoiceover": "Indovoiceover", "print-pose": "Print & Pose", "muse-image": "Buat Gambar", "muse-video": "Buat Video", "muse-chat": "Muse Chat Umum" };
+  const BRAND_LABEL = { "admin-dj": "Admin DJ", "bikin-jingle": "Bikin Jingle", "indovoiceover": "Indovoiceover", "print-pose": "Print & Pose", "instadeck": "Instadeck", "fluxy": "Fluxy", "muse-image": "Buat Gambar", "muse-video": "Buat Video", "muse-chat": "Muse Chat Umum" };
   const STRAT_LABEL = { affinity: "Connect", round_robin: "Giliran Bergantian", lru: "Akun Paling Senggang", fusion: "Semua Akun Sekaligus" };
   const KIND_LABEL = { chat: "Obrolan & Teks", image: "Gambar", video: "Video" };
   const KEY_LABEL = { "claude-orchestrator": "Asisten Otomatis (Claude)", "dashdimsum-dashboard": "Dashboard Utama CEO", "om-bobi": "Om Bobi", ceo: "CEO", coo: "COO", cto: "CTO", admin: "Admin Pengelola", legacy: "Kunci Utama Server" };
@@ -584,12 +584,12 @@ label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 13px
 
   function openKeyModal(existing = null) {
     const curAllow = existing?.allow || [];
-    const brands = state.combos.length ? state.combos.map((c) => c.name) : ["admin-dj","bikin-jingle","indovoiceover","print-pose"];
+    const brands = state.combos.length ? state.combos.map((c) => c.name) : ["admin-dj","bikin-jingle","indovoiceover","print-pose","instadeck","fluxy"];
     const checks = brands.map((b) => `<label class="chk"><input type="checkbox" name="kf-b" value="${esc(b)}" ${curAllow.includes(b) ? "checked" : ""}> ${esc(fBrand(b))}</label>`).join("");
     openModal(existing ? `Ubah Hak Brand — ${fKey(existing.name)}` : "Buat Akses Baru", `
       <label class="f">Nama Pemegang Akses<input type="text" id="kf-name" value="${esc(existing?.name || "")}" placeholder="Contoh: manajer-sales"></label>
       <label class="f">Keterangan (Opsional)<input type="text" id="kf-note" value="${esc(existing?.note || "")}" placeholder="Contoh: Divisi Admin DJ"></label>
-      <div class="f">Centang perusahaan yang diizinkan (biarkan semua kosong untuk mengizinkan SEMUA 4 perusahaan):
+      <div class="f">Centang perusahaan yang diizinkan (biarkan semua kosong untuk mengizinkan SEMUA perusahaan):
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${checks}</div>
       </div>
     `, [

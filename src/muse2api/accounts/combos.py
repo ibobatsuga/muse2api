@@ -27,12 +27,14 @@ if TYPE_CHECKING:
 ComboStrategy = Literal["affinity", "round_robin", "lru", "fusion"]
 VALID_COMBO_STRATEGIES = ("affinity", "round_robin", "lru", "fusion")
 
-# Four IVO brand combos seeded on vps-dimsum (REQ-CMB-02).
+# Six IVO brand combos seeded on vps-dimsum (REQ-CMB-02).
 IVO_BRAND_SPECS: tuple[tuple[str, str, str], ...] = (
     ("admin-dj", "acc_admin_dj", "Admin DJ"),
     ("bikin-jingle", "acc_bikin_jingle", "Bikin Jingle"),
     ("indovoiceover", "acc_indovoiceover", "Indovoiceover"),
     ("print-pose", "acc_print_pose", "Print & Pose"),
+    ("instadeck", "acc_instadeck", "Instadeck"),
+    ("fluxy", "acc_fluxy", "Fluxy"),
 )
 
 FUSION_QUOTA_WARNING = (
